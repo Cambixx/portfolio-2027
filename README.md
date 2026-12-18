@@ -46,18 +46,7 @@ Una web estática y rápida, con 150.000 partículas en la GPU y un fluido escri
 
 ## Arquitectura
 
-```mermaid
-flowchart TB
-  models["Logo y modelos 3D"] -- "asset-pipeline, al compilar" --> data["Datos comprimidos"]
-  content["Contenido ES / EN"] -- "Astro, al compilar" --> html["HTML estático"]
-
-  html --> main["Hilo principal<br>scroll e interfaz"]
-  main -- "puntero, scroll y tamaño" --> worker["Web Worker<br>escena Three.js"]
-  data --> worker
-  worker --> wasm["Rust / WASM<br>fluido y SDF"]
-  wasm --> gpu["GPU<br>simulación y dibujo"]
-  worker --> gpu
-```
+<img src="docs/arquitectura.svg" width="100%" alt="Arquitectura: al compilar, Astro genera el HTML y asset-pipeline los datos 3D; en el navegador, el hilo principal envía puntero y scroll a un Web Worker que usa Rust/WASM y la GPU">
 
 ## Rendimiento y calidad
 
