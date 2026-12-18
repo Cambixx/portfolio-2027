@@ -47,21 +47,16 @@ Una web estática y rápida, con 150.000 partículas en la GPU y un fluido escri
 ## Arquitectura
 
 ```mermaid
-flowchart LR
-  subgraph build["Al compilar"]
-    models["Logo y modelos 3D"] --> pipeline["asset-pipeline"]
-    content["Contenido ES / EN"] --> astro["Astro"]
-  end
+flowchart TB
+  models["Logo y modelos 3D"] -- "asset-pipeline, al compilar" --> data["Datos comprimidos"]
+  content["Contenido ES / EN"] -- "Astro, al compilar" --> html["HTML estático"]
 
-  subgraph browser["En el navegador"]
-    main["Hilo principal<br>scroll e interfaz"] -- "puntero, scroll, tamaño" --> worker["Web Worker<br>escena Three.js"]
-    worker --> wasm["Rust / WASM<br>fluido y SDF"]
-    worker --> gpu["GPU<br>simulación y dibujo"]
-    wasm --> gpu
-  end
-
-  pipeline -- "datos comprimidos" --> worker
-  astro -- "HTML estático" --> main
+  html --> main["Hilo principal<br>scroll e interfaz"]
+  main -- "puntero, scroll y tamaño" --> worker["Web Worker<br>escena Three.js"]
+  data --> worker
+  worker --> wasm["Rust / WASM<br>fluido y SDF"]
+  wasm --> gpu["GPU<br>simulación y dibujo"]
+  worker --> gpu
 ```
 
 ## Rendimiento y calidad
