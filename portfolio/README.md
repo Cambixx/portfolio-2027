@@ -130,6 +130,9 @@ cargar el hero (y antes de revelarlo): 200 000 partículas (80 000 en móvil) co
 tres arcos rotos (SDF analítico en `shaders.ts`) y la cámara los atraviesa
 (idea estudiada en la escena de portales de igloo.inc). Se salta con el botón o
 con Esc, y nunca aparece con movimiento reducido.
+La web empieza a fundirse cuando el último arco está pasando (`EXIT_Z`, en
+`intro.ts`) y la intro sigue dibujando durante el fundido: subir `EXIT_Z` hace
+que la web entre antes, bajarlo que entre después.
 
 ## Galería de proyectos
 

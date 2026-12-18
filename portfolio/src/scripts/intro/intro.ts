@@ -26,6 +26,9 @@ const RING_GAP = 7;
 const RINGS = 3;
 const START_Z = 6.5;
 const END_Z = -RING_GAP * (RINGS - 1) - 6;
+// La web empieza a aparecer cuando el último arco está pasando. Más allá ya no
+// hay nada delante: esperar al final del vuelo dejaba ~2 s de pantalla lisa.
+const EXIT_Z = -RING_GAP * (RINGS - 1) + 1.5;
 const CONDENSE = 2.2; // s en que las partículas encuentran los arcos
 const FLIGHT = 5.2; // s de vuelo
 const PARTICLES_DESKTOP = 200_000;
@@ -214,12 +217,14 @@ function run(overlayEl: HTMLElement, canvasEl: HTMLCanvasElement) {
   window.addEventListener('resize', resize);
 
   let finished = false;
+  let disposed = false;
   const finish = () => {
     if (finished) return;
     finished = true;
     overlayEl.classList.add('is-leaving');
     done();
     window.setTimeout(() => {
+      disposed = true;
       // Rendimiento: libera la memoria de GPU de la intro (texturas float de
       // 200 000 partículas, geometrías) y su contexto WebGL.
       read.dispose();
@@ -244,7 +249,8 @@ function run(overlayEl: HTMLElement, canvasEl: HTMLCanvasElement) {
   let last = 0;
 
   const frame = (now: number) => {
-    if (finished) return;
+    // Sigue dibujando durante el fundido para que la imagen no se congele.
+    if (disposed) return;
     requestAnimationFrame(frame);
     const t = (now - start) / 1000;
     const dt = Math.min((now - last) / 1000, 1 / 20);
@@ -289,7 +295,7 @@ function run(overlayEl: HTMLElement, canvasEl: HTMLCanvasElement) {
     renderer.render(scene, camera);
     perf.introFrames++;
 
-    if (k >= 1) finish();
+    if (camera.position.z <= EXIT_Z) finish();
   };
 
   // Shaders compilados mientras se ve el preloader, para no dar un tirón al empezar.
