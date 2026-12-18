@@ -22,7 +22,7 @@ Una web estática y rápida, con 150.000 partículas en la GPU y un fluido escri
 
 ## Qué tiene de especial
 
-| | |
+| Pieza | Cómo está hecha |
 |---|---|
 | **Partículas en GPU** | 150.000 en escritorio y 70.000 en móvil. Forman el logo y figuras 3D animadas, simuladas por completo en la tarjeta gráfica. |
 | **Fluido en Rust** | Simulación *stable fluids* (Jos Stam) compilada a WebAssembly: el cursor abre, arrastra y remueve las partículas. |
