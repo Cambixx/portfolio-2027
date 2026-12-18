@@ -1,0 +1,117 @@
+---
+// Matriz de Bayer 4×4: cada celda se enciende cuando el progreso supera su umbral,
+// el mismo orden en el que el shader del retrato decide qué punto se entinta.
+interface Props {
+  brand: string;
+  loading: string;
+  steps: string[];
+  year: string;
+}
+
+const { brand, loading, steps, year } = Astro.props;
+const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+---
+
+<div class="preloader" data-preloader data-steps={JSON.stringify(steps)} aria-hidden="true">
+  <span class="preloader__corner preloader__corner--tl mono">{brand}</span>
+  <span class="preloader__corner preloader__corner--tr mono">{year}</span>
+  <span class="preloader__side preloader__side--l mono">{loading}</span>
+  <div class="preloader__center">
+    <div class="preloader__matrix">
+      {bayer.map((value) => <span data-bayer={value} />)}
+    </div>
+    <span class="preloader__percent mono" data-preloader-percent>000%</span>
+  </div>
+  <span class="preloader__side preloader__side--r mono" data-preloader-step>{steps[0]}</span>
+</div>
+
+<style>
+  .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 130; /* por encima de la intro, que arranca mientras se desvanece */
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 0 var(--gutter);
+    background: inherit;
+    background-color: var(--paper);
+    background-image: var(--grid-image);
+    background-size: var(--grid-size);
+    transition:
+      opacity 0.5s steps(5, end) 0.15s,
+      visibility 0s linear 0.65s;
+  }
+
+  :global(html.is-loaded) .preloader,
+  :global(html.is-ready) .preloader,
+  :global(html.no-js) .preloader {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .preloader__corner {
+    position: absolute;
+    top: var(--gutter);
+  }
+
+  .preloader__corner--tl {
+    left: var(--gutter);
+  }
+
+  .preloader__corner--tr {
+    right: var(--gutter);
+  }
+
+  .preloader__side--r {
+    justify-self: end;
+    text-align: right;
+  }
+
+  .preloader__center {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .preloader__matrix {
+    display: grid;
+    grid-template-columns: repeat(4, 14px);
+    grid-auto-rows: 14px;
+    gap: 2px;
+    padding: 6px;
+    border: 1px solid var(--ink);
+  }
+
+  .preloader__matrix span {
+    background: var(--chip);
+    transition: background-color 0.12s steps(1, end);
+  }
+
+  .preloader__matrix span:global(.is-on) {
+    background: var(--accent);
+  }
+
+  .preloader__percent {
+    min-width: 4ch;
+    font-size: 14px;
+  }
+
+  @media (max-width: 640px) {
+    .preloader {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      gap: 24px;
+      align-content: center;
+    }
+
+    .preloader__side--l {
+      display: none;
+    }
+
+    .preloader__side--r {
+      justify-self: center;
+    }
+  }
+</style>

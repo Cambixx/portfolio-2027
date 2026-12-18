@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Intro from './Intro.astro';
+import Preloader from './Preloader.astro';
+import Hero from './Hero.astro';
+import Sections from './Sections.astro';
+import { extra, getContent, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const content = getContent(locale);
+const t = extra[locale];
+---
+
+<Base locale={locale} title={t.title} description={t.description}>
+  <Intro brand={content.site.brand} skip={t.introSkip} />
+  <Preloader brand={content.site.brand} loading={t.loading} steps={content.ui.intro.steps} year={content.ui.intro.archive} />
+  <a class="skip-link" href="#main">{t.skip}</a>
+  <div id="top"></div>
+  <main id="main" tabindex="-1">
+    <Hero locale={locale} content={content} />
+    <Sections locale={locale} content={content} />
+  </main>
+</Base>

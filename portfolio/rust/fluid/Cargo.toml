@@ -1,0 +1,18 @@
+[package]
+name = "fluid"
+version = "0.1.0"
+edition = "2024"
+description = "Simulación de fluido 2D (stable fluids) para el hero del portfolio"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"

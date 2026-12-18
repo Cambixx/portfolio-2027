@@ -1,0 +1,36 @@
+---
+// Secciones bajo el hero, en versión de índice tipográfico.
+import Gallery from './Gallery.astro';
+import Experience from './Experience.astro';
+import Education from './Education.astro';
+import Stack from './Stack.astro';
+import Contact from './Contact.astro';
+import type { Content, Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  content: Content;
+}
+
+const { locale, content } = Astro.props;
+---
+
+<div class="sections">
+  <Gallery locale={locale} content={content} />
+
+  <Experience locale={locale} content={content} />
+
+  <Education locale={locale} content={content} />
+
+  <Stack locale={locale} content={content} />
+
+  <Contact locale={locale} content={content} />
+</div>
+
+<style>
+  /* Sin fondo en el contenedor: la galería se solapa con el hero fijado y
+     deja ver su papel; cada sección lleva el suyo. */
+  .sections {
+    position: relative;
+  }
+</style>

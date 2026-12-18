@@ -1,0 +1,20 @@
+# Dependencias y compilados
+node_modules/
+dist/
+.astro/
+target/
+.DS_Store
+.env*
+
+# Cosas locales: herramientas, capturas y salidas intermedias
+.claude/
+.playwright-mcp/
+portfolio-capturas/
+icloud-conflictos/
+asset-pipeline/salida/
+
+# Código y capturas de webs de referencia: son de terceros, no se publican
+ingenieria-inversa/
+
+# Modelos 3D originales: pesan (70 MB) y son de sus autores en Sketchfab
+modelos/

@@ -1,0 +1,522 @@
+---
+// Contacto, el cierre de la web: el correo en grande (con copiar), la hora de
+// Madrid en vivo, los canales como índice y un pie con la matriz del loader,
+// que se va llenando al bajar hasta el final: la web empieza y acaba con las
+// mismas casillas. Lógica en scripts/contact.ts.
+import SectionHead from './SectionHead.astro';
+import Note from './Note.astro';
+import type { Content, Locale } from '../i18n';
+import { extra } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  content: Content;
+}
+
+const { locale, content } = Astro.props;
+const { site, contact } = content;
+const t = extra[locale];
+
+type Channel = { label: string; url: string; path: string };
+const channels: (Channel & { external: boolean; download?: boolean })[] = [
+  ...(contact.social as Channel[]).map((s) => ({ ...s, external: s.url.startsWith('http') })),
+  { label: 'CV', url: contact.cv.url, path: contact.cv.label, external: true },
+];
+
+// Si no cabe en una línea, el correo se parte por la @ (nunca a media palabra).
+const at = contact.email.indexOf('@');
+const emailParts = [
+  { text: contact.email.slice(0, at), offset: 0 },
+  { text: contact.email.slice(at), offset: at },
+];
+
+// Autores de los modelos de las figuras del hero (CC BY pide citarlos).
+const SKETCHFAB = 'https://sketchfab.com/3d-models/';
+const credits = [
+  { author: 'MadCatD', title: 'LeBron James', url: 'lebron-james-e3f881b452d544a49cba97bffee3f54d', cc: true },
+  { author: 'quander', title: 'Animated Dog, Shiba Inu', url: 'animated-dog-shiba-inu-9abfce885a834399b2c3ccaed51cd474', cc: true },
+  { author: 'Begle', title: 'Stylized Keyboard', url: 'stylized-keyboard-a9715f28ca0a411bb44747a89ca0ef42', cc: true },
+  { author: 'Rio.Jah', title: 'Salsa Dancing', url: 'salsa-dancing-f693945214b14df7bf442da1229a6a60', cc: true },
+];
+
+// Mismo orden de encendido que el loader (Preloader.astro).
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+---
+
+<section id="contact" class="ct" data-ct>
+  <SectionHead num="05" data={contact} />
+
+  <div class="ct__status mono">
+    <p class="ct__available"><span class="ct__pulse" aria-hidden="true"></span>{contact.availability}</p>
+    <p class="ct__clock" aria-hidden="true">
+      <span class="muted">{t.contact.localTime}</span>
+      <span data-ct-clock data-locale={locale}>--:--:--</span>
+      <span class="muted" data-ct-offset>UTC+1</span>
+    </p>
+  </div>
+
+  <div class="ct__mail">
+    <p class="ct__cta mono muted">{contact.cta}</p>
+    <a class="ct__email" href={`mailto:${contact.email}`}>
+      <span class="visually-hidden">{contact.email}</span>
+      <span class="ct__email-mask" aria-hidden="true">
+        {emailParts.map((part) => (
+          <span class="ct__email-part">
+            {[...part.text].map((char, k) => <span style={`--i: ${part.offset + k}`}>{char}</span>)}
+          </span>
+        ))}
+      </span>
+      <span class="ct__arrow" aria-hidden="true">↗</span>
+    </a>
+    <button class="ct__copy mono" type="button" data-ct-copy={contact.email} data-done={t.contact.copied}>
+      <span class="cell" aria-hidden="true"></span><span data-ct-copy-label>{t.contact.copy}</span>
+    </button>
+    <Note
+      text={t.notes.contact}
+      at="top: 18px; right: 100px"
+      rotate={-4}
+      arrow={{ from: 0.7, to: [30, 70] }}
+    />
+    <p class="visually-hidden" aria-live="polite" data-ct-announce></p>
+  </div>
+
+  <h3 class="ct__label mono muted">{contact.socialLabel}</h3>
+  <ul class="ct__channels">
+    {
+      channels.map((channel, i) => (
+        <li style={`--i: ${i}`}>
+          <a
+            class="ct__channel"
+            href={channel.url}
+            target={channel.external ? '_blank' : undefined}
+            rel={channel.external ? 'noopener' : undefined}
+          >
+            <span class="ct__number mono muted" aria-hidden="true">
+              <span class="ct__square" />
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <span class="ct__name">{channel.label}</span>
+            <span class="ct__path mono" data-scramble>{channel.path}</span>
+            <span class="ct__go" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<footer class="ct-footer mono" data-ct-footer>
+  <div class="ct-footer__matrix" aria-hidden="true">
+    {BAYER.map((value) => <span data-bayer={value} />)}
+  </div>
+  <p class="ct-footer__line">
+    <span>{site.footer.left}</span>
+    <span class="muted">{t.madeWith}</span>
+  </p>
+  <a class="ct-footer__top" href="#top" data-scramble>{t.contact.top}</a>
+  <p class="ct-footer__credits muted">
+    {t.credits}{' '}
+    {credits.map((credit, i) => (
+      <Fragment>
+        <a href={SKETCHFAB + credit.url} title={credit.title} target="_blank" rel="noopener">{credit.author}</a>
+        {credit.cc && (
+          <Fragment>
+            {' '}(<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="license noopener">CC BY 4.0</a>)
+          </Fragment>
+        )}
+        {i < credits.length - 1 ? ' · ' : ''}
+      </Fragment>
+    ))}
+  </p>
+</footer>
+
+<script>
+  import '../scripts/contact';
+</script>
+
+<style>
+  .ct {
+    padding: 120px var(--gutter) 96px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+  }
+
+  /* --- Estado: disponible + hora local ----------------------------------- */
+  .ct__status {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px var(--gutter);
+    padding: 14px 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    font-size: 12px;
+  }
+
+  .ct__status p {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+  }
+
+  /* La casilla de "disponible" late como una celda del loader. */
+  .ct__pulse {
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    animation: ct-pulse 1.6s steps(2, jump-none) infinite;
+  }
+
+  @keyframes ct-pulse {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  .ct__clock [data-ct-clock] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* --- Correo ---------------------------------------------------------------- */
+  .ct__mail {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 18px var(--gutter);
+    padding: 72px 0 88px;
+  }
+
+  .ct__cta {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 12px;
+  }
+
+  .ct__email {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-start;
+    justify-self: start;
+    gap: 0.12em;
+    max-width: 100%;
+    font-size: clamp(30px, 6.6vw, 116px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.06em;
+  }
+
+  .ct__email-mask {
+    display: inline-flex;
+    flex-wrap: wrap;
+    overflow: hidden;
+    padding-block: 0.1em 0.14em;
+    margin-block: -0.1em -0.14em;
+  }
+
+  .ct__email-part {
+    display: inline-flex;
+    white-space: nowrap;
+  }
+
+  .ct__email-part span {
+    display: inline-block;
+    transition:
+      transform 0.9s var(--ease-out) calc(var(--i) * 18ms),
+      color 0.3s var(--ease-out);
+  }
+
+  /* Subrayado de acento que se dibuja al pasar por encima. */
+  .ct__email::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.08em;
+    height: max(2px, 0.035em);
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  .ct__arrow {
+    font-size: 0.42em;
+    line-height: 1;
+    transition: transform 0.5s var(--ease-out), color 0.3s var(--ease-out);
+  }
+
+  .ct__email:hover::after,
+  .ct__email:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  .ct__email:hover .ct__email-part span,
+  .ct__email:hover .ct__arrow {
+    color: var(--accent);
+  }
+
+  .ct__email:hover .ct__arrow {
+    transform: translate(0.12em, -0.12em);
+  }
+
+  .ct__copy {
+    display: inline-flex;
+    align-items: center;
+    padding: 12px 16px;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.3s var(--ease-out),
+      color 0.3s var(--ease-out);
+  }
+
+  .ct__copy:hover,
+  .ct__copy.is-done {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .ct__copy .cell {
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .ct__copy.is-done .cell {
+    transform: rotate(90deg);
+  }
+
+  /* --- Canales: índice ------------------------------------------------------ */
+  .ct__label {
+    margin: 0 0 14px;
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .ct__channels {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule);
+  }
+
+  .ct__channels li {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .ct__channel {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr 2fr auto;
+    gap: var(--gutter);
+    align-items: baseline;
+    padding: 22px 0;
+  }
+
+  /* Relleno de papel tintado que barre la fila de izquierda a derecha. */
+  .ct__channel::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(var(--gutter) * -1);
+    z-index: -1;
+    background: var(--chip);
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  .ct__channel:hover::before,
+  .ct__channel:focus-visible::before {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  .ct__number {
+    display: inline-flex;
+    align-items: center;
+    font-size: 12px;
+  }
+
+  /* La casilla de acento entra al pasar por encima. */
+  .ct__square {
+    width: 8px;
+    height: 8px;
+    margin-right: 0;
+    background: var(--accent);
+    transform: scale(0);
+    transition:
+      transform 0.4s var(--ease-out),
+      margin 0.4s var(--ease-out);
+  }
+
+  .ct__channel:hover .ct__square,
+  .ct__channel:focus-visible .ct__square {
+    margin-right: 10px;
+    transform: scale(1);
+  }
+
+  .ct__name {
+    font-size: clamp(22px, 2.2vw, 32px);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+
+  .ct__path {
+    color: var(--muted);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    transition: color 0.3s var(--ease-out);
+  }
+
+  .ct__channel:hover .ct__path {
+    color: var(--ink);
+  }
+
+  .ct__go {
+    font-size: 20px;
+    transition: transform 0.5s var(--ease-out), color 0.3s var(--ease-out);
+  }
+
+  .ct__channel:hover .ct__go {
+    color: var(--accent);
+    transform: translate(4px, -4px);
+  }
+
+  .ct__channels {
+    isolation: isolate;
+  }
+
+  /* --- Entrada (solo con JS; sin JS todo está visible) ------------------- */
+  :global(html.js) .ct:not(.is-in) .ct__email-part span {
+    transform: translateY(110%);
+  }
+
+  .ct__channels li {
+    transition:
+      opacity 0.8s var(--ease-out) calc(0.5s + var(--i) * 90ms),
+      transform 0.8s var(--ease-out) calc(0.5s + var(--i) * 90ms);
+  }
+
+  :global(html.js) .ct:not(.is-in) .ct__channels li {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  /* --- Pie: la matriz del loader se llena al llegar al final --------------- */
+  .ct-footer {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--gutter);
+    padding: 28px var(--gutter);
+    background: var(--paper);
+    font-size: 12px;
+  }
+
+  .ct-footer__matrix {
+    display: grid;
+    grid-template-columns: repeat(4, 10px);
+    grid-auto-rows: 10px;
+    gap: 2px;
+    padding: 5px;
+    border: 1px solid var(--ink);
+  }
+
+  .ct-footer__matrix span {
+    background: var(--chip);
+    transition: background-color 0.12s steps(1, end);
+  }
+
+  .ct-footer__matrix span:global(.is-on) {
+    background: var(--accent);
+  }
+
+  .ct-footer__line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px var(--gutter);
+    margin: 0;
+  }
+
+  .ct-footer__top:hover {
+    color: var(--accent);
+  }
+
+  .ct-footer__credits {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.9;
+  }
+
+  .ct-footer__credits a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .ct-footer__credits a:hover {
+    color: var(--accent);
+  }
+
+  /* --- Tablet y móvil -------------------------------------------------------- */
+  @media (max-width: 900px) {
+    .ct {
+      padding: 80px var(--gutter) 64px;
+    }
+
+    .ct__mail {
+      grid-template-columns: 1fr;
+      padding: 48px 0 64px;
+    }
+
+    .ct__copy {
+      justify-self: start;
+    }
+
+    .ct__channel {
+      grid-template-columns: auto 1fr auto;
+      row-gap: 6px;
+      padding: 18px 0;
+    }
+
+    .ct__path {
+      grid-column: 2 / -1;
+      grid-row: 2;
+    }
+
+    .ct-footer {
+      grid-template-columns: auto 1fr;
+    }
+
+    .ct-footer__line {
+      flex-direction: column;
+    }
+
+    .ct-footer__top {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ct__pulse {
+      animation: none;
+    }
+
+    .ct__email-part span,
+    .ct__channels li,
+    .ct__email::after,
+    .ct__channel::before,
+    .ct__square,
+    .ct__arrow,
+    .ct__go {
+      transition: none;
+    }
+  }
+</style>

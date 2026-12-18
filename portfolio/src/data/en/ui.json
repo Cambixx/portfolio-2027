@@ -1,0 +1,109 @@
+{
+    "langToggle": {
+        "label": "Language",
+        "switchTo": "Ver en español"
+    },
+    "nav": {
+        "cta": "LET'S TALK",
+        "brandAria": "Back to top",
+        "primaryAria": "Primary",
+        "mobileAria": "Mobile",
+        "menuOpen": "MENU",
+        "menuClose": "CLOSE",
+        "menuOpenAria": "Open menu",
+        "menuCloseAria": "Close menu"
+    },
+    "hero": {
+        "aria": "Introduction",
+        "primaryCta": "EXPLORE WORKS",
+        "secondaryCta": "CONTACT ME",
+        "scroll": "SCROLL"
+    },
+    "heroCard": {
+        "role": "Frontend Developer · Industrial Engineer",
+        "location": "Madrid, Spain",
+        "liveBadge": "AVAILABLE",
+        "specText": "Specialized in modern, dynamic and interactive web interfaces — advanced motion with GSAP and Three.js, React architectures and WordPress (Timber/Twig) environments.",
+        "copied": "✓ COPIED",
+        "copyTitle": "Copy email to clipboard",
+        "linkedinTitle": "LinkedIn profile",
+        "cvTitle": "Download CV (PDF, in Spanish)",
+        "phoneTitle": "Call +34 603 728 243"
+    },
+    "statusBar": {
+        "backgroundTitle": "Switch background",
+        "backgroundAria": "Switch background to {mode}",
+        "grid": "GRID",
+        "field": "FIELD"
+    },
+    "projects": {
+        "categoriesAria": "Project categories",
+        "showreelPrev": "Previous project",
+        "showreelNext": "Next project"
+    },
+    "contact": {
+        "lastUpdated": "LAST UPDATED"
+    },
+    "intro": {
+        "aria": "Intro preloader",
+        "role": "Frontend Developer & Industrial Engineer",
+        "location": "MADRID, ES",
+        "badge": "PORTFOLIO",
+        "archive": "2026 ARCHIVE",
+        "skip": "SKIP",
+        "skipAria": "Skip intro animation",
+        "steps": [
+            "INITIALISING",
+            "LOADING ASSETS",
+            "COMPOSING INTERFACE",
+            "READY"
+        ]
+    },
+    "game": {
+        "play": "DESTROY",
+        "playTitle": "Mini-game: destroy this site",
+        "playAria": "Play: destroy this site",
+        "aria": "Mini-game: destroy the portfolio",
+        "destroyed": "DESTRUCTION",
+        "fuel": "JETPACK",
+        "exit": "EXIT",
+        "soundOn": "SOUND",
+        "soundOff": "MUTED",
+        "weaponsAria": "Weapons",
+        "weapons": [
+            "BLASTER",
+            "ROCKET",
+            "GRENADE",
+            "LASER"
+        ],
+        "controls": [
+            [
+                "A D",
+                "Move"
+            ],
+            [
+                "SPACE",
+                "Jump · hold for the jetpack"
+            ],
+            [
+                "S",
+                "Drop through thin platforms"
+            ],
+            [
+                "CLICK",
+                "Shoot · right click: grenade"
+            ],
+            [
+                "1–4 · Q E",
+                "Switch weapon (or wheel)"
+            ],
+            [
+                "ESC",
+                "Pause"
+            ]
+        ],
+        "pause": "PAUSE",
+        "paused": "PAUSED",
+        "resume": "RESUME"
+    }
+}

@@ -1,0 +1,90 @@
+---
+interface Props {
+  brand: string;
+  skip: string;
+}
+
+const { brand, skip } = Astro.props;
+---
+
+<script is:inline>
+  // Decide antes de pintar si hay intro (nunca con movimiento reducido).
+  // Empieza cuando el preloader termina de cargar. Con ONCE_PER_SESSION a
+  // true, solo se ve la primera vez en cada pestaña.
+  (function () {
+    var ONCE_PER_SESSION = false;
+    var seen = false;
+    try {
+      seen = ONCE_PER_SESSION && sessionStorage.getItem('introSeen') === '1';
+    } catch (e) {}
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!seen && !reduce) document.documentElement.classList.add('has-intro');
+  })();
+</script>
+
+<div class="intro" data-intro>
+  <canvas class="intro__canvas" data-intro-canvas aria-hidden="true"></canvas>
+  <span class="intro__corner intro__corner--tl mono" aria-hidden="true">{brand}</span>
+  <button class="intro__skip mono" type="button" data-intro-skip>{skip}</button>
+</div>
+
+<script>
+  import '../scripts/intro/intro';
+</script>
+
+<style>
+  .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: none;
+    background: #d9dce2;
+    color: #2a2d34;
+    transition: opacity 0.8s var(--ease-in-out);
+  }
+
+  :global(html.has-intro) .intro,
+  .intro:global(.is-leaving) {
+    display: block;
+  }
+
+  .intro:global(.is-leaving) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .intro__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .intro__corner {
+    position: absolute;
+  }
+
+  .intro__corner--tl {
+    top: var(--gutter);
+    left: var(--gutter);
+  }
+
+  .intro__skip {
+    position: absolute;
+    right: var(--gutter);
+    bottom: var(--gutter);
+    padding: 8px 14px;
+    border: 1px solid rgb(42 45 52 / 0.35);
+    background: rgb(255 255 255 / 0.25);
+    color: inherit;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: background-color 0.2s;
+  }
+
+  .intro__skip:hover {
+    background: rgb(255 255 255 / 0.55);
+  }
+</style>

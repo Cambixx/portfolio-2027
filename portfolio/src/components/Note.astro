@@ -1,0 +1,104 @@
+---
+// Nota escrita a mano con flecha: un comentario al margen, como los de un
+// plano. El texto está hecho de trazos (lib/handwriting.ts) que se dibujan uno
+// a uno, como con un boli, cuando la nota entra en pantalla; después se dibuja
+// la flecha, que sale de debajo del texto. scripts/notes.ts añade .is-written.
+// Sin JS, o con movimiento reducido, se ve terminada. Va en absoluto dentro de
+// un contenedor con position: relative; en móvil se oculta.
+import { arrow as drawArrow, letter } from '../lib/handwriting';
+
+interface Props {
+  text: string;
+  /** Posición del bloque de texto en su contenedor (top/left/right/bottom). */
+  at: string;
+  rotate?: number;
+  size?: number;
+  /**
+   * La flecha sale de debajo del texto, a `from` (0–1) de su ancho, y llega a
+   * `to` = [dx, dy] píxeles de ahí. `wobble` curva la salida.
+   */
+  arrow: { from?: number; to: [number, number]; wobble?: number };
+  /** 'hero': espera a que termine la intro en lugar de a entrar en pantalla. */
+  trigger?: 'view' | 'hero';
+  delay?: number;
+}
+
+const { text, at, rotate = -4, size = 17, arrow, trigger = 'view', delay = 0 } = Astro.props;
+
+const lettering = letter(text.toLocaleUpperCase('es'), size);
+const start = { x: lettering.width * (arrow.from ?? 0.5), y: lettering.height + 6 };
+const line = drawArrow(start.x, start.y, arrow.to[0], arrow.to[1], arrow.wobble ?? 6);
+const arrowAt = lettering.duration + 0.12;
+---
+
+<span
+  class="note"
+  data-note={trigger}
+  style={`${at}; width: ${lettering.width}px; height: ${lettering.height}px; --rot: ${rotate}deg; --delay: ${delay}s`}
+>
+  <span class="visually-hidden">{text.replace(/\n/g, ' ')}</span>
+  <svg
+    class="note__svg"
+    viewBox={`0 0 ${lettering.width} ${lettering.height}`}
+    width={lettering.width}
+    height={lettering.height}
+    aria-hidden="true"
+  >
+    {lettering.strokes.map((stroke) => <path d={stroke.d} pathLength="1" style={`--at: ${stroke.at}s; --dur: ${stroke.duration}s`} />)}
+    <path class="note__shaft" d={line.shaft} pathLength="1" style={`--at: ${arrowAt}s; --dur: 0.55s`} />
+    <path class="note__head" d={line.head} pathLength="1" style={`--at: ${arrowAt + 0.58}s; --dur: 0.16s`} />
+  </svg>
+</span>
+
+<style>
+  .note {
+    position: absolute;
+    z-index: 2;
+    color: var(--accent);
+    transform: rotate(var(--rot));
+    transform-origin: left top;
+    pointer-events: none;
+  }
+
+  .note__svg {
+    display: block;
+    overflow: visible;
+  }
+
+  .note__svg path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    /* Cada trazo a su ritmo: el boli no va a la misma velocidad en una "i"
+       que en una "M". */
+    transition:
+      stroke-dashoffset var(--dur) linear calc(var(--delay) + var(--at)),
+      opacity 0s linear calc(var(--delay) + var(--at));
+  }
+
+  .note__shaft {
+    transition-timing-function: cubic-bezier(0.45, 0, 0.25, 1) !important;
+  }
+
+  /* Oculto también con opacidad: la punta redondeada del trazo vacío dejaría un punto. */
+  :global(html.js) .note:not(.is-written) .note__svg path {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  @media (max-width: 900px) {
+    .note {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .note__svg path {
+      transition: none;
+    }
+  }
+</style>

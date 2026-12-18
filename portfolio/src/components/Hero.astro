@@ -1,0 +1,489 @@
+---
+import SectionHead from './SectionHead.astro';
+import Note from './Note.astro';
+import type { Content, Locale } from '../i18n';
+import { extra } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  content: Content;
+}
+
+const { locale, content } = Astro.props;
+const { site, hero, ui, contact, projects } = content;
+const t = extra[locale];
+const [firstName, lastName] = (site.brand as string).split(' ');
+const linkedin = contact.social.find((s: { url: string }) => s.url.includes('linkedin'));
+const phone = contact.social.find((s: { url: string }) => s.url.startsWith('tel:'));
+const otherLocale = locale === 'es' ? 'en' : 'es';
+const otherHref = otherLocale === 'es' ? '/' : '/en/';
+---
+
+<!-- El hero queda fijado mientras se recorre este bloque: el scroll mete la
+     cámara en la caja y la lleva por el túnel hasta la sección siguiente. -->
+<div class="hero-pin" data-hero-pin>
+<section
+  class="hero"
+  data-hero
+  aria-label={ui.hero.aria}
+  data-tunnel-floor={t.tunnelFloor}
+  data-tunnel-side={t.tunnelSide}
+>
+  <canvas class="hero__stage" data-stage aria-hidden="true"></canvas>
+  <img class="hero__fallback" src="/logo/logo-2d.webp" alt={t.logoAlt} width="512" height="512" />
+
+  <!-- Al final del túnel: la cabecera de "Trabajos Seleccionados" aparece en
+       el punto de fuga y crece hasta quedar justo donde está la de la galería. -->
+  <div class="hero__arrival" aria-hidden="true">
+    <SectionHead num="01" data={projects} decorative />
+  </div>
+
+  <div class="hero__ui">
+  <header class="hero__top">
+    <a class="hero__brand fade" href="#top" aria-label={ui.nav.brandAria} style="--d: 0.1s">
+      <svg class="hero__mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M2 2h12v4H6v20h8v4H2zM18 2h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-1l5 12h-4.4l-5-12H22v-4h3V6h-7z" />
+      </svg>
+      <span>{firstName}<br />{lastName}</span>
+    </a>
+    <a class="hero__email mono fade" href={`mailto:${contact.email}`} data-scramble style="--d: 0.15s">{contact.email}</a>
+    <div class="hero__lang mono fade" style="--d: 0.2s">
+      <span aria-current="true">{locale.toUpperCase()}</span>
+      <span class="muted">/</span>
+      <a class="muted" href={otherHref} hreflang={otherLocale} lang={otherLocale} title={ui.langToggle.switchTo}>{otherLocale.toUpperCase()}</a>
+    </div>
+    <ul class="hero__social mono fade" style="--d: 0.25s">
+      {linkedin && <li><a href={linkedin.url} target="_blank" rel="noopener" data-scramble>LinkedIn</a></li>}
+      <li><a href={contact.cv.url} target="_blank" rel="noopener" data-scramble>CV (PDF)</a></li>
+      {phone && <li><a href={phone.url} data-scramble>{phone.path}</a></li>}
+    </ul>
+  </header>
+
+  <nav class="hero__nav" aria-label={ui.nav.primaryAria}>
+    {
+      site.nav.map((item: { num: string; label: string; href: string }, i: number) => (
+        <a class="chip mono fade" href={item.href} style={`--d: ${0.3 + i * 0.05}s`}>
+          <span class="muted">{item.num}</span>
+          <span data-scramble>{item.label}</span>
+        </a>
+      ))
+    }
+  </nav>
+
+  <div class="hero__name hero__name--first">
+    <h1 class="hero__title">
+      <span class="reveal"><span style="--d: 0.05s">{firstName.charAt(0) + firstName.slice(1).toLowerCase()}</span></span>
+      <span class="visually-hidden"> {lastName} — {hero.subtitle}</span>
+    </h1>
+    <p class="hero__role reveal"><span style="--d: 0.25s">{hero.subtitle}</span></p>
+  </div>
+  <p class="hero__name hero__name--last hero__title" aria-hidden="true">
+    <span class="reveal"><span style="--d: 0.12s">{lastName.charAt(0) + lastName.slice(1).toLowerCase()}</span></span>
+  </p>
+
+  <Note
+    text={t.notes.hero}
+    at="top: 22vh; left: 76vw"
+    rotate={-5}
+    trigger="hero"
+    delay={1}
+    arrow={{ from: 0.15, to: [-95, 55] }}
+  />
+
+  <div class="hero__tag mono" data-stage-tag title={t.tagTitle}>
+    <span>{t.tagLabel}</span>
+    <span class="muted">fluid</span>
+    <span><span data-stage-ms>0.00</span> ms</span>
+    <span class="muted">sdf</span>
+    <span><span data-stage-bake>0.0</span> ms</span>
+  </div>
+
+  <footer class="hero__bottom">
+    <a class="hero__cta chip mono fade" href="#contact" style="--d: 0.5s">
+      <span class="hero__live" aria-hidden="true"></span>
+      <span>{site.statusBar.text}</span>
+      <span class="hero__cta-action">{ui.nav.cta} →</span>
+    </a>
+    <div class="hero__meta mono fade" style="--d: 0.55s">
+      <span class="hero__coords muted">{hero.coordinates}</span>
+      <span>{t.clock} <span data-clock>--:--:--</span></span>
+    </div>
+  </footer>
+  </div>
+</section>
+</div>
+
+<script>
+  import '../scripts/notes';
+  import '../scripts/hero';
+  import '../scripts/scramble';
+</script>
+
+<style>
+  .hero-pin {
+    position: relative;
+    height: 440vh;
+  }
+
+  .hero {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
+    isolation: isolate;
+    /* El papel va aquí (no en WebGL) y quieto mientras el hero está fijado;
+       --grid-y lo alinea con el de la página al soltarse (scripts/hero.ts). */
+    background-color: var(--paper);
+    background-image: var(--grid-image);
+    background-size: var(--grid-size);
+    background-position: 0 var(--grid-y, 0);
+  }
+
+  .hero__stage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    display: block;
+  }
+
+  /* Solo se ve si WebGL falla; para lectores de pantalla siempre es la imagen. */
+  .hero__fallback {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: min(60vh, 80vw);
+    height: auto;
+    transform: translate(-50%, -20%);
+    opacity: 0;
+    z-index: -2;
+  }
+
+  :global(html.stage-failed) .hero__fallback {
+    opacity: 1;
+  }
+
+  :global(html.stage-failed) .hero__stage,
+  :global(html.stage-failed) .hero__tag {
+    display: none;
+  }
+
+  /* Misma posición que la cabecera de la galería cuando esta llega arriba. */
+  .hero__arrival {
+    position: absolute;
+    inset: 0;
+    padding: 120px var(--gutter) 0;
+    pointer-events: none;
+    opacity: var(--arrive-opacity, 0);
+    transform: scale(var(--arrive-scale, 0.08));
+    transform-origin: 50% 50%;
+    will-change: transform, opacity;
+  }
+
+  @media (max-width: 900px) {
+    .hero__arrival {
+      padding-top: 80px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__arrival {
+      display: none;
+    }
+  }
+
+  /* La interfaz se aparta al entrar en la caja. */
+  .hero__ui {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: clamp(0, calc(1 - var(--enter, 0) * 7), 1);
+    transform: scale(calc(1 + var(--enter, 0) * 0.5));
+    transform-origin: 50% 50%;
+  }
+
+  .hero__ui > * {
+    pointer-events: auto;
+  }
+
+  .hero:global(.is-entering) .hero__ui > * {
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-pin {
+      height: auto;
+    }
+  }
+
+  /* --- Barra superior ---------------------------------------------------- */
+  .hero__top {
+    position: absolute;
+    inset: var(--gutter) var(--gutter) auto;
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr 1fr;
+    align-items: start;
+    gap: var(--gutter);
+  }
+
+  .hero__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+
+  .hero__mark {
+    width: 30px;
+    height: 30px;
+    fill: var(--ink);
+  }
+
+  .hero__lang {
+    display: flex;
+    gap: 6px;
+  }
+
+  .hero__social {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: right;
+  }
+
+  .hero__email:hover,
+  .hero__social a:hover,
+  .hero__lang a:hover {
+    color: var(--accent);
+  }
+
+  /* --- Navegación -------------------------------------------------------- */
+  .hero__nav {
+    position: absolute;
+    top: 110px;
+    left: var(--gutter);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .hero__nav .chip {
+    min-width: 150px;
+  }
+
+  /* --- Nombre ------------------------------------------------------------ */
+  .hero__title {
+    margin: 0;
+    font-size: clamp(64px, 8.2vw, 150px);
+    font-weight: 500;
+    line-height: 0.86;
+    letter-spacing: -0.065em;
+  }
+
+  .hero__name {
+    position: absolute;
+    top: 50%;
+    margin: 0;
+    transform: translateY(-62%);
+    pointer-events: none;
+  }
+
+  .hero__name--first {
+    left: calc(var(--gutter) - 0.04em);
+  }
+
+  .hero__name--last {
+    right: var(--gutter);
+    text-align: right;
+  }
+
+  .hero__role {
+    position: absolute;
+    top: 100%;
+    left: 0.04em;
+    width: max-content;
+    margin: 14px 0 0;
+    max-width: 22ch;
+    font-size: clamp(16px, 1.35vw, 20px);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--muted);
+  }
+
+  /* --- Etiqueta de la caja ---------------------------------------------- */
+  .hero__tag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    gap: 8px;
+    padding: 2px 6px;
+    margin: -22px 0 0 -1px;
+    font-size: 11px;
+    text-transform: none;
+    background: var(--ink);
+    color: var(--paper);
+    white-space: nowrap;
+    transform: translate3d(-200px, -200px, 0);
+    will-change: transform;
+    opacity: 0;
+    transition: opacity 0.4s steps(3, end) 1s;
+  }
+
+  .hero__tag .muted {
+    color: #9b9a95;
+  }
+
+  :global(html.is-ready) .hero__tag {
+    opacity: 1;
+  }
+
+  /* --- Barra inferior ---------------------------------------------------- */
+  .hero__bottom {
+    position: absolute;
+    inset: auto var(--gutter) var(--gutter);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: var(--gutter);
+  }
+
+  .hero__cta {
+    justify-self: start;
+    padding: 14px 16px;
+    gap: 14px;
+  }
+
+  .hero__cta-action {
+    padding-left: 14px;
+    border-left: 1px solid var(--rule);
+    transition: color 0.2s;
+  }
+
+  .hero__cta:hover .hero__cta-action {
+    color: var(--accent);
+  }
+
+  .hero__live {
+    width: 8px;
+    height: 8px;
+    background: var(--live);
+    animation: blink 1.6s steps(2, jump-none) infinite;
+  }
+
+  .hero__meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  /* Pantallas bajas (portátil con la ventana a media altura): el menú se
+     compacta para no chocar con el nombre. */
+  @media (max-height: 760px) and (min-width: 761px) {
+    .hero__nav {
+      top: 92px;
+      gap: 2px;
+    }
+
+    .hero__nav .chip {
+      min-width: 132px;
+      padding: 3px 10px;
+      font-size: 11px;
+    }
+  }
+
+  /* --- Tablet / móvil ---------------------------------------------------- */
+  @media (max-width: 1024px) {
+    .hero__top {
+      grid-template-columns: 1fr auto;
+    }
+
+    .hero__email,
+    .hero__coords {
+      display: none;
+    }
+
+    .hero__social {
+      grid-column: 2;
+    }
+
+    .hero__lang {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+      margin-right: 120px;
+    }
+
+  }
+
+  @media (max-width: 760px) {
+    .hero__lang {
+      margin-right: 0;
+      grid-row: auto;
+    }
+
+    .hero__social {
+      display: none;
+    }
+
+    .hero__nav {
+      top: auto;
+      bottom: 86px;
+      left: var(--gutter);
+      right: var(--gutter);
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+
+    .hero__nav .chip {
+      min-width: 0;
+      padding: 5px 9px;
+      font-size: 11px;
+    }
+
+    .hero__name {
+      top: 84px;
+      transform: none;
+    }
+
+    .hero__name--last {
+      top: calc(84px + 0.86 * clamp(64px, 17vw, 120px));
+    }
+
+    .hero__title {
+      font-size: clamp(56px, 17vw, 120px);
+    }
+
+    .hero__role {
+      display: none;
+    }
+
+    .hero__cta {
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .hero__cta > span:nth-child(2) {
+      display: none;
+    }
+
+    .hero__cta-action {
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
+</style>

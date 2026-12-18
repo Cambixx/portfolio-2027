@@ -1,0 +1,354 @@
+---
+// Stack como una matriz de celdas, el lenguaje de las casillas del loader:
+// cada herramienta es una celda numerada, por filas de categoría, y las
+// principales llevan la celda de acento encendida. Al entrar en pantalla la
+// matriz se enciende con el mismo tramado (Bayer 4×4) que el loader. La fila de
+// Rust/WASM enseña métricas en vivo de esta misma web (scripts/stack.ts).
+import SectionHead from './SectionHead.astro';
+import Note from './Note.astro';
+import type { Content, Locale } from '../i18n';
+import { extra } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  content: Content;
+}
+
+const { locale, content } = Astro.props;
+const { stack } = content;
+const t = extra[locale];
+
+type Skill = { name: string; highlighted?: boolean };
+type Category = { label: string; skills: Skill[] };
+
+// El mismo orden de encendido que las casillas del loader (Preloader.astro).
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+let index = 0;
+const rows = (stack.categories as Category[]).map((category, row) => ({
+  label: category.label,
+  cells: category.skills.map((skill, col) => ({
+    ...skill,
+    number: String(++index).padStart(2, '0'),
+    bayer: BAYER[(row % 4) * 4 + (col % 4)],
+  })),
+}));
+const rustRow = rows.length;
+---
+
+<section id="stack" class="section stack" data-stack>
+  <SectionHead num="04" data={stack} />
+
+  <div class="stack__matrix">
+    <p class="stack__legend mono muted" aria-hidden="true"><span class="stack__key"></span>{t.stackKey}</p>
+
+    {
+      rows.map((row, r) => (
+        <div class="stack__row" style={`--row: ${r}`}>
+          <h3 class="stack__label mono">
+            {row.label}
+            <span class="muted">{String(row.cells.length).padStart(2, '0')}</span>
+          </h3>
+          <ul class="stack__cells">
+            {row.cells.map((cell) => (
+              <li class="stack__cell" style={`--b: ${cell.bayer}`}>
+                <span class="stack__number mono muted" aria-hidden="true">{cell.number}</span>
+                <span class="stack__name">{cell.name}</span>
+                {cell.highlighted && (
+                  <>
+                    <span class="stack__key" aria-hidden="true" />
+                    <span class="visually-hidden"> ({t.stackKey.toLowerCase()})</span>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+
+    <div class="stack__row stack__row--rust" style={`--row: ${rustRow}`}>
+      <h3 class="stack__label mono">RUST · WASM</h3>
+      <div class="stack__live" data-stack-live>
+        <p class="stack__live-title mono"><span class="cell" aria-hidden="true"></span>{t.live.title}</p>
+        <p class="stack__note">{t.rustNote}</p>
+        <Note
+          text={t.notes.stack}
+          at="top: 22px; right: 22px"
+          rotate={-4}
+          arrow={{ from: 0.3, to: [8, 80] }}
+        />
+        <dl class="stack__metrics">
+          <div>
+            <dt class="mono muted">{t.live.fluid}</dt>
+            <dd><span data-metric="fluid">—</span><span class="mono muted">{t.live.perStep}</span></dd>
+          </div>
+          <div>
+            <dt class="mono muted">{t.live.sdf}</dt>
+            <dd><span data-metric="sdf">—</span><span class="mono muted">ms</span></dd>
+          </div>
+          <div>
+            <dt class="mono muted">{t.live.figures}</dt>
+            <dd><span data-metric="figures">—</span></dd>
+          </div>
+          <div>
+            <dt class="mono muted">{t.live.particles}</dt>
+            <dd><span data-metric="particles" data-locale={locale}>—</span></dd>
+          </div>
+        </dl>
+        <p class="stack__measured mono muted">{t.live.measured}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/stack';
+</script>
+
+<style>
+  .stack {
+    padding: 120px var(--gutter) 96px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+  }
+
+  .stack__matrix {
+    position: relative;
+  }
+
+  .stack__legend {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin: 0 0 14px;
+    font-size: 11px;
+  }
+
+  /* --- Filas: categoría a la izquierda, celdas a la derecha -------------- */
+  .stack__row {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    gap: var(--gutter);
+    padding: 18px 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .stack__label {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+    padding-top: 4px;
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .stack__cells {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stack__cell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 22px;
+    min-height: 88px;
+    padding: 10px 12px 12px;
+    border: 1px solid var(--rule);
+    transition: background-color 0.3s var(--ease-out);
+  }
+
+  .stack__cell:hover {
+    background: var(--chip);
+  }
+
+  .stack__number {
+    font-size: 10px;
+  }
+
+  .stack__name {
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  /* Celda de acento: la casilla encendida del loader. */
+  .stack__key {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+  }
+
+  .stack__cell .stack__key {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
+
+  /* --- Encendido: Bayer 4×4, como el loader ------------------------------ */
+  :global(html.js) .stack:not(.is-on) .stack__cell {
+    opacity: 0;
+  }
+
+  :global(html.js) .stack:not(.is-on) .stack__key {
+    transform: scale(0);
+  }
+
+  .stack.is-on .stack__cell {
+    animation: stack-cell-on 0.9s var(--ease-out) both;
+    animation-delay: calc(var(--b) * 45ms + var(--row) * 40ms);
+  }
+
+  .stack__key {
+    transition: transform 0.5s var(--ease-out) calc(0.75s + var(--b, 8) * 25ms + var(--row, 0) * 40ms);
+  }
+
+  /* Se enciende en acento (como una casilla del loader) y se apaga a su estado. */
+  @keyframes stack-cell-on {
+    0% {
+      opacity: 0;
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--paper);
+    }
+    15% {
+      opacity: 1;
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--paper);
+    }
+    100% {
+      opacity: 1;
+      background-color: transparent;
+      border-color: var(--rule);
+      color: var(--ink);
+    }
+  }
+
+  .stack.is-on .stack__cell .stack__number {
+    animation: stack-muted-on 0.9s var(--ease-out) both;
+    animation-delay: inherit;
+  }
+
+  @keyframes stack-muted-on {
+    0%,
+    15% {
+      color: var(--paper);
+    }
+    100% {
+      color: var(--muted);
+    }
+  }
+
+  /* --- Rust/WASM: métricas en vivo de esta web ---------------------------- */
+  .stack__row--rust {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .stack__live {
+    position: relative;
+    padding: 18px 20px 20px;
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
+  }
+
+  .stack__live-title {
+    display: flex;
+    align-items: center;
+    margin: 0 0 12px;
+  }
+
+  .stack__note {
+    margin: 0;
+    max-width: 62ch;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .stack__metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--gutter);
+    margin: 28px 0 0;
+    padding-top: 18px;
+    border-top: 1px dashed var(--rule);
+  }
+
+  .stack__metrics dt {
+    margin: 0 0 8px;
+    font-size: 11px;
+  }
+
+  .stack__metrics dd {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0;
+    font-size: clamp(28px, 3vw, 44px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stack__metrics dd .mono {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+
+  .stack__measured {
+    margin: 18px 0 0;
+    font-size: 11px;
+  }
+
+  /* --- Tablet y móvil ------------------------------------------------------ */
+  @media (max-width: 900px) {
+    .stack {
+      padding: 80px var(--gutter) 64px;
+    }
+
+    .stack__row {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .stack__cells {
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    }
+
+    .stack__cell {
+      min-height: 76px;
+      gap: 16px;
+    }
+
+    .stack__name {
+      font-size: 17px;
+    }
+
+    .stack__metrics {
+      grid-template-columns: repeat(2, 1fr);
+      row-gap: 22px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stack.is-on .stack__cell,
+    .stack.is-on .stack__cell .stack__number {
+      animation: none;
+    }
+
+    .stack__key,
+    .stack__cell {
+      transition: none;
+    }
+  }
+</style>

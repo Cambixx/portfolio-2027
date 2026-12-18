@@ -1,0 +1,109 @@
+{
+    "langToggle": {
+        "label": "Idioma",
+        "switchTo": "View in English"
+    },
+    "nav": {
+        "cta": "HABLEMOS",
+        "brandAria": "Volver arriba",
+        "primaryAria": "Principal",
+        "mobileAria": "Móvil",
+        "menuOpen": "MENÚ",
+        "menuClose": "CERRAR",
+        "menuOpenAria": "Abrir menú",
+        "menuCloseAria": "Cerrar menú"
+    },
+    "hero": {
+        "aria": "Introducción",
+        "primaryCta": "VER PROYECTOS",
+        "secondaryCta": "CONTACTAR",
+        "scroll": "SCROLL"
+    },
+    "heroCard": {
+        "role": "Desarrollador Frontend · Ing. Industrial",
+        "location": "Madrid, España",
+        "liveBadge": "DISPONIBLE",
+        "specText": "Especializado en interfaces web modernas, dinámicas e interactivas — animación avanzada con GSAP y Three.js, arquitecturas React y entornos WordPress (Timber/Twig).",
+        "copied": "✓ COPIADO",
+        "copyTitle": "Copiar email al portapapeles",
+        "linkedinTitle": "Perfil de LinkedIn",
+        "phoneTitle": "Llamar al +34 603 728 243",
+        "cvTitle": "Descargar CV en PDF"
+    },
+    "statusBar": {
+        "backgroundTitle": "Cambiar fondo",
+        "backgroundAria": "Cambiar fondo a {mode}",
+        "grid": "REJILLA",
+        "field": "CAMPO"
+    },
+    "projects": {
+        "categoriesAria": "Categorías de proyectos",
+        "showreelPrev": "Proyecto anterior",
+        "showreelNext": "Proyecto siguiente"
+    },
+    "contact": {
+        "lastUpdated": "ÚLTIMA ACTUALIZACIÓN"
+    },
+    "intro": {
+        "aria": "Precarga de introducción",
+        "role": "Desarrollador Frontend e Ingeniero Industrial",
+        "location": "MADRID, ES",
+        "badge": "PORTFOLIO",
+        "archive": "ARCHIVO 2026",
+        "skip": "SALTAR",
+        "skipAria": "Saltar la animación de introducción",
+        "steps": [
+            "INICIANDO",
+            "CARGANDO RECURSOS",
+            "COMPONIENDO INTERFAZ",
+            "LISTO"
+        ]
+    },
+    "game": {
+        "play": "DESTRUIR",
+        "playTitle": "Minijuego: destruye esta web",
+        "playAria": "Jugar: destruye esta web",
+        "aria": "Minijuego: destruye el portfolio",
+        "destroyed": "DESTRUCCIÓN",
+        "fuel": "PROPULSOR",
+        "exit": "SALIR",
+        "soundOn": "SONIDO",
+        "soundOff": "SILENCIO",
+        "weaponsAria": "Armas",
+        "weapons": [
+            "BLÁSTER",
+            "COHETE",
+            "GRANADA",
+            "LÁSER"
+        ],
+        "controls": [
+            [
+                "A D",
+                "Moverse"
+            ],
+            [
+                "ESPACIO",
+                "Saltar · mantén para el propulsor"
+            ],
+            [
+                "S",
+                "Atravesar plataformas finas"
+            ],
+            [
+                "CLIC",
+                "Disparar · clic derecho: granada"
+            ],
+            [
+                "1–4 · Q E",
+                "Cambiar de arma (o rueda)"
+            ],
+            [
+                "ESC",
+                "Pausa"
+            ]
+        ],
+        "pause": "PAUSA",
+        "paused": "PAUSA",
+        "resume": "CONTINUAR"
+    }
+}

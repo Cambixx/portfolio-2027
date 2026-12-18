@@ -1,0 +1,50 @@
+---
+// Cabecera de sección (número, meta, título y entradilla). Se usa en cada
+// sección y, como copia decorativa, en las transiciones que "llegan" a ella
+// (túnel del hero, barrido de la línea): las dos coinciden al píxel.
+interface Props {
+  num: string;
+  data: { sectionMeta: string; title: string[]; description?: string };
+  decorative?: boolean;
+}
+
+const { num, data, decorative = false } = Astro.props;
+const Title = decorative ? 'p' : 'h2';
+---
+
+<header class="section-head" aria-hidden={decorative ? 'true' : undefined}>
+  <span class="mono muted"><span class="cell" aria-hidden="true"></span>{num} — {data.sectionMeta}</span>
+  <Title class="section-head__title">{data.title.join(' ')}</Title>
+  {data.description && <p class="section-head__lead">{data.description}</p>}
+</header>
+
+<style>
+  .section-head {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: var(--gutter);
+    align-items: start;
+    margin-bottom: 96px;
+  }
+
+  .section-head__title {
+    margin: -0.08em 0 0;
+    font-size: clamp(40px, 6vw, 96px);
+    font-weight: 500;
+    line-height: 0.9;
+    letter-spacing: -0.055em;
+  }
+
+  .section-head__lead {
+    margin: 0;
+    color: var(--muted);
+    max-width: 36ch;
+  }
+
+  @media (max-width: 900px) {
+    .section-head {
+      grid-template-columns: 1fr;
+      margin-bottom: 56px;
+    }
+  }
+</style>

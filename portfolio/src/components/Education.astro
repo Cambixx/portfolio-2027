@@ -1,0 +1,437 @@
+---
+// Formación como un plano técnico: las titulaciones en orden cronológico,
+// unidas por una cota (línea de medida) con los años que las separan, y los
+// idiomas como una escala de niveles (A1–C2). La cota se dibuja al entrar en
+// pantalla (scripts/education.ts).
+import SectionHead from './SectionHead.astro';
+import Note from './Note.astro';
+import type { Content, Locale } from '../i18n';
+import { extra } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  content: Content;
+}
+
+const { locale, content } = Astro.props;
+const { education } = content;
+const t = extra[locale];
+
+type Item = { line: string; title: string; school: string; period: string; description: string };
+
+// De la más antigua a la más reciente, como se lee un plano: de izquierda a derecha.
+const degrees = [...(education.items as Item[])].sort((a, b) => Number.parseInt(a.period, 10) - Number.parseInt(b.period, 10));
+const first = Number.parseInt(degrees[0].period, 10);
+const last = Number.parseInt(degrees[degrees.length - 1].period, 10);
+const gap = last - first;
+const gapUnit = locale === 'es' ? 'años' : 'years';
+const gapLabel = `${gap} ${gapUnit}`;
+
+// "Inglés — B2" → nombre y nivel. Un nivel fuera del marco europeo (nativo)
+// llena la escala entera.
+const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const languages = (education.languages.items as string[]).map((entry) => {
+  const [name, level = ''] = entry.split('—').map((s) => s.trim());
+  const index = LEVELS.indexOf(level.toUpperCase());
+  return { name, level, filled: index === -1 ? LEVELS.length : index + 1, native: index === -1 };
+});
+---
+
+<section id="education" class="section edu" data-edu>
+  <SectionHead num="03" data={education} />
+
+  <div class="edu__layout">
+    <div class="edu__languages">
+      <h3 class="mono muted">{education.languages.label}</h3>
+      <ul>
+        {
+          languages.map((language, row) => (
+            <li class="edu__language" style={`--row: ${row}`}>
+              <p class="edu__language-head">
+                <span>{language.name}</span>
+                <span class="mono">{language.level}</span>
+              </p>
+              <ol class="edu__scale" aria-hidden="true">
+                {LEVELS.map((level, i) => (
+                  <li class:list={['mono', { 'is-filled': i < language.filled, 'is-native': language.native }]} style={`--i: ${i}`}>
+                    {level}
+                  </li>
+                ))}
+              </ol>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="edu__drawing" style={`--n: ${degrees.length}`}>
+      <div class="edu__cota" aria-hidden="true">
+        <span class="edu__cota-end"></span>
+        <span class="edu__cota-line"></span>
+        <span class="edu__cota-label mono" data-edu-gap={gap} data-edu-unit={gapUnit}>{gapLabel}</span>
+        <Note
+          text={t.notes.edu}
+          at="bottom: 46px; left: calc(50% + 120px)"
+          rotate={-3}
+          arrow={{ from: 0.06, to: [-78, 24] }}
+        />
+        <span class="edu__cota-end"></span>
+      </div>
+
+      <ol class="edu__list">
+        {
+          degrees.map((degree, i) => (
+            <li class="edu__item" style={`--d: ${(0.1 + i * 1.15).toFixed(2)}s`}>
+              <p class="edu__year">
+                <span class="visually-hidden">{degree.period}</span>
+                <span class="edu__year-mask" aria-hidden="true">
+                  {[...degree.period].map((digit, k) => (
+                    <span style={`--k: ${k}`}>{digit}</span>
+                  ))}
+                </span>
+              </p>
+              <p class="edu__meta mono">
+                <span class="muted">{degree.line}</span>
+                <span>{degree.school}</span>
+              </p>
+              <h3 class="edu__title">{degree.title}</h3>
+              <p class="edu__desc">{degree.description}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/education';
+</script>
+
+<style>
+  .edu {
+    padding: 120px var(--gutter) 96px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+  }
+
+  .edu__layout {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: var(--gutter);
+    align-items: start;
+  }
+
+  /* --- Idiomas ---------------------------------------------------------- */
+  .edu__languages h3 {
+    margin: 0 0 20px;
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .edu__languages ul {
+    display: grid;
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .edu__language-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0 0 10px;
+    max-width: 260px;
+    font-size: 17px;
+  }
+
+  .edu__scale {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 3px;
+    max-width: 260px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .edu__scale li {
+    padding: 6px 0 0;
+    border-top: 3px solid var(--rule);
+    color: var(--muted);
+    font-size: 10px;
+    text-align: center;
+  }
+
+  /* Las casillas se llenan una a una, como las del loader. */
+  .edu__scale li.is-filled {
+    border-top-color: var(--ink);
+    color: var(--ink);
+    transition:
+      border-color 0.35s var(--ease-out),
+      color 0.35s var(--ease-out);
+    transition-delay: calc(0.5s + var(--row, 0) * 0.3s + var(--i, 0) * 80ms);
+  }
+
+  :global(html.js) .edu:not(.is-in) .edu__scale li.is-filled {
+    border-top-color: var(--rule);
+    color: var(--muted);
+  }
+
+  /* --- Plano: cota + titulaciones ---------------------------------------- */
+  .edu__drawing {
+    grid-column: 2 / span 2;
+    --cols: 2;
+  }
+
+  /* Cota técnica: dos topes verticales, la línea entre ellos y la medida en
+     medio. Va del arranque de la primera titulación al de la última. */
+  .edu__cota {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1px 1fr 1px;
+    align-items: center;
+    width: calc((100% + var(--gutter)) * (var(--cols) - 1) / var(--cols));
+    height: 22px;
+    margin-bottom: 28px;
+  }
+
+  .edu__cota-end {
+    width: 1px;
+    height: 100%;
+    background: var(--ink);
+    transition: transform 0.5s var(--ease-out);
+  }
+
+  /* El tope derecho aparece cuando la línea llega a él. */
+  .edu__cota-end:last-child {
+    transition-delay: 1.35s;
+  }
+
+  .edu__cota-end:last-child {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .edu__cota-line {
+    grid-column: 2;
+    grid-row: 1;
+    height: 1px;
+    background: var(--accent);
+    transform-origin: left center;
+    transition: transform 1.3s var(--ease-in-out) 0.15s;
+  }
+
+  .edu__cota-label {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+    padding: 0 12px;
+    background: var(--paper);
+    color: var(--accent);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    transition: opacity 0.5s var(--ease-out) 0.2s;
+  }
+
+  /* Con JS, la cota se dibuja al entrar en pantalla. */
+  :global(html.js) .edu:not(.is-in) .edu__cota-line {
+    transform: scaleX(0);
+  }
+
+  :global(html.js) .edu:not(.is-in) .edu__cota-label {
+    opacity: 0;
+  }
+
+  :global(html.js) .edu:not(.is-in) .edu__cota-end {
+    transform: scaleY(0);
+  }
+
+  /* Cada titulación entra cuando la cota llega a ella (--d): los dígitos del
+     año suben uno a uno, como el contador de Experiencia, y luego el texto. */
+  .edu__year-mask {
+    display: inline-flex;
+    overflow: hidden;
+    padding-block: 0.08em;
+    margin-block: -0.08em;
+  }
+
+  .edu__year-mask span {
+    display: inline-block;
+    transition: transform 0.9s var(--ease-out) calc(var(--d, 0s) + var(--k, 0) * 70ms);
+  }
+
+  .edu__meta,
+  .edu__title,
+  .edu__desc {
+    transition:
+      opacity 0.8s var(--ease-out) calc(var(--d, 0s) + var(--step) * 90ms + 0.3s),
+      transform 0.8s var(--ease-out) calc(var(--d, 0s) + var(--step) * 90ms + 0.3s);
+  }
+
+  .edu__meta {
+    --step: 0;
+  }
+
+  .edu__title {
+    --step: 1;
+  }
+
+  .edu__desc {
+    --step: 2;
+  }
+
+  :global(html.js) .edu:not(.is-in) .edu__year-mask span {
+    transform: translateY(105%);
+  }
+
+  :global(html.js) .edu:not(.is-in) :is(.edu__meta, .edu__title, .edu__desc) {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  .edu__list {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 1fr);
+    gap: var(--gutter);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .edu__item {
+    padding-top: 0;
+  }
+
+  .edu__year {
+    margin: 0 0 28px;
+    font-size: clamp(56px, 7vw, 120px);
+    font-weight: 500;
+    line-height: 0.85;
+    letter-spacing: -0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .edu__meta {
+    display: flex;
+    gap: 18px;
+    margin: 0 0 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .edu__title {
+    margin: 0;
+    max-width: 16ch;
+    font-size: clamp(26px, 2.6vw, 40px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .edu__desc {
+    margin: 18px 0 0;
+    max-width: 46ch;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  /* --- Tablet y móvil: plano en vertical, la cota a la izquierda --------- */
+  @media (max-width: 900px) {
+    .edu {
+      padding: 80px var(--gutter) 64px;
+    }
+
+    .edu__layout {
+      grid-template-columns: 1fr;
+      gap: 56px;
+    }
+
+    /* Subgrid: la cota mide del año de la primera titulación al de la última. */
+    .edu__drawing {
+      grid-column: 1;
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      grid-template-rows: repeat(var(--n), auto);
+      gap: 56px 18px;
+      --cols: 1;
+    }
+
+    .edu__languages {
+      order: 2;
+    }
+
+    .edu__cota {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1px 1fr 1px;
+      justify-items: center;
+      grid-column: 1;
+      grid-row: 1 / span calc(var(--n) - 1);
+      width: 22px;
+      height: auto;
+      margin: 0 0 -56px;
+    }
+
+    .edu__cota-end {
+      width: 100%;
+      height: 1px;
+    }
+
+    .edu__cota-end:last-child {
+      grid-column: 1;
+      grid-row: 3;
+    }
+
+    .edu__cota-line {
+      grid-column: 1;
+      grid-row: 2;
+      width: 1px;
+      height: 100%;
+      transform-origin: center top;
+    }
+
+    :global(html.js) .edu:not(.is-in) .edu__cota-line {
+      transform: scaleY(0);
+    }
+
+    :global(html.js) .edu:not(.is-in) .edu__cota-end {
+      transform: scaleX(0);
+    }
+
+    .edu__cota-label {
+      grid-column: 1;
+      grid-row: 2;
+      align-self: center;
+      padding: 10px 0;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+
+    .edu__list {
+      grid-column: 2;
+      grid-row: 1 / span var(--n);
+      grid-template-rows: subgrid;
+      gap: normal; /* el de la rejilla padre */
+    }
+
+    .edu__year {
+      margin-bottom: 18px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .edu__cota-line,
+    .edu__cota-label,
+    .edu__cota-end,
+    .edu__year-mask span,
+    .edu__meta,
+    .edu__title,
+    .edu__desc,
+    .edu__scale li.is-filled {
+      transition: none;
+    }
+  }
+</style>

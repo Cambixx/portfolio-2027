@@ -1,0 +1,78 @@
+---
+import '../styles/global.css';
+import { locales, type Locale } from '../i18n';
+import { absolute, ogLocale, paths, structuredData } from '../seo';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+}
+
+const { locale, title, description } = Astro.props;
+const site = Astro.site;
+const canonical = absolute(site, paths[locale]);
+const ogImage = absolute(site, '/og-image.jpg');
+const jsonLd = JSON.stringify(structuredData(locale, site));
+---
+
+<!doctype html>
+<html lang={locale} class="no-js is-loading">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f1f0ec" />
+    <meta name="author" content="Carlos Rábago" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href={canonical} />
+    {locales.map((l) => <link rel="alternate" hreflang={l} href={absolute(site, paths[l])} />)}
+    <link rel="alternate" hreflang="x-default" href={absolute(site, paths.es)} />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Carlos Rábago" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta property="og:locale" content={ogLocale[locale]} />
+    {locales.filter((l) => l !== locale).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
+    <meta property="profile:first_name" content="Carlos" />
+    <meta property="profile:last_name" content="Rábago" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={jsonLd} />
+    <script is:inline>
+      document.documentElement.classList.replace('no-js', 'js');
+    </script>
+    <noscript><style>html.is-loading body { overflow: auto; } [data-preloader] { display: none; }</style></noscript>
+    {
+      import.meta.env.DEV && (
+        <script is:inline>
+          // Solo en desarrollo: ?accent=naranja (o un hex sin #) prueba otro color de acento.
+          (() => {
+            const presets = { ultramar: '4a3aff', naranja: 'c43800', bermellon: 'c92a1a', cobalto: '1f4fd1', fucsia: 'c4137a', petroleo: '00727a', oxido: 'a8451c' };
+            const value = new URLSearchParams(location.search).get('accent');
+            if (value) document.documentElement.style.setProperty('--accent', '#' + (presets[value] || value));
+          })();
+        </script>
+      )
+    }
+  </head>
+  <body>
+    <slot />
+    <script>
+      import '../scripts/smooth-scroll';
+    </script>
+  </body>
+</html>

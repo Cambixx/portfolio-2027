@@ -1,0 +1,467 @@
+---
+// Experiencia como línea de tiempo de ingeniería: un riel fijo con una regla
+// de años (cada puesto es un segmento) y, al lado, los puestos. El que se está
+// leyendo se resalta en la regla y en la lista (scripts/experience.ts).
+import SectionHead from './SectionHead.astro';
+import Note from './Note.astro';
+import type { Content, Locale } from '../i18n';
+import { extra } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  content: Content;
+}
+
+const { locale, content } = Astro.props;
+const { experience } = content;
+const t = extra[locale];
+
+const NOW = new Date().getFullYear();
+type Item = {
+  line: string;
+  title: string;
+  company: string;
+  period: string;
+  description: string;
+  highlights?: string[];
+  isCurrent?: boolean;
+};
+
+// "2023 — Actualidad" → 2023 y el año en curso; "2007 — 2013" → 2007 y 2013.
+const roles = (experience.items as Item[]).map((item) => {
+  const [startText, endText] = item.period.split('—').map((s) => s.trim());
+  const start = Number.parseInt(startText, 10);
+  const end = item.isCurrent || Number.isNaN(Number.parseInt(endText, 10)) ? NOW : Number.parseInt(endText, 10);
+  const years = Math.max(1, end - start);
+  return { ...item, start, end, endLabel: item.isCurrent ? endText : String(end), years };
+});
+
+const first = Math.min(...roles.map((r) => r.start));
+const span = NOW - first;
+// Posición en la regla (0 arriba = hoy, 1 abajo = primer año).
+const at = (year: number) => ((NOW - year) / span) * 100;
+const ticks = Array.from({ length: span + 1 }, (_, i) => NOW - i);
+// Etiquetas cada 5 años, más el primero y el actual (sin pisarse con este).
+const labelled = new Set([NOW, first, ...ticks.filter((y) => y % 5 === 0 && NOW - y >= 3 && y - first >= 3)]);
+const durationLabel = (years: number) => (locale === 'es' ? `${years} ${years === 1 ? 'año' : 'años'}` : `${years} ${years === 1 ? 'year' : 'years'}`);
+const active = roles[0];
+---
+
+<section id="experience" class="section xp" data-xp>
+  <SectionHead num="02" data={experience} />
+
+  <div class="xp__layout">
+    <aside class="xp__rail" aria-hidden="true">
+      <div class="xp__now">
+        <p class="xp__years">
+          <span class="xp__years-row"><span data-xp-start>{active.start}</span><span class="xp__dash">—</span></span>
+          <span class="xp__years-end" data-xp-end>{active.endLabel}</span>
+        </p>
+        <p class="xp__meta mono">
+          <span data-xp-company>{active.company}</span>
+          <span class="muted" data-xp-duration>{durationLabel(active.years)}</span>
+        </p>
+      </div>
+
+      <div class="xp__ruler">
+        <ol class="xp__ticks">
+          {
+            ticks.map((year) => (
+              <li
+                class:list={['xp__tick', { 'xp__tick--label': labelled.has(year), 'is-in': year >= active.start && year <= active.end }]}
+                style={`--at: ${at(year)}%`}
+                data-year={year}
+              >
+                {labelled.has(year) && <span class="mono">{year}</span>}
+              </li>
+            ))
+          }
+        </ol>
+        {
+          roles.map((role, i) => (
+            <button
+              type="button"
+              class="xp__segment"
+              style={`--from: ${at(role.end)}%; --to: ${at(role.start)}%`}
+              data-xp-segment={i}
+              tabindex="-1"
+              title={`${role.company} · ${role.period}`}
+            />
+          ))
+        }
+        {/* Un solo indicador que se desliza y se estira de un puesto a otro. */}
+        <span class="xp__glider" data-xp-glider style={`--from: ${at(active.end) / 100}; --len: ${(at(active.start) - at(active.end)) / 100}`} />
+      </div>
+    </aside>
+
+    <ol class="xp__list">
+      {
+        roles.map((role, i) => (
+          <li
+            class:list={['xp__item', { 'is-active': i === 0 }]}
+            data-xp-item={i}
+            data-start={role.start}
+            data-end={role.endLabel}
+            data-company={role.company}
+            data-duration={durationLabel(role.years)}
+            data-from={at(role.end) / 100}
+            data-len={(at(role.start) - at(role.end)) / 100}
+            data-start-year={role.start}
+            data-end-year={role.end}
+          >
+            <p class="xp__item-meta mono">
+              <span class="muted">{role.line}</span>
+              <span>{role.company}</span>
+              <span class="muted">{role.period}</span>
+              <span class="muted">{durationLabel(role.years)}</span>
+              {role.isCurrent && (
+                <span class="xp__current">
+                  <span class="xp__live" aria-hidden="true" />
+                  {t.current}
+                </span>
+              )}
+            </p>
+            <h3 class="xp__title">{role.title}</h3>
+            {/mercadona/i.test(role.company) && (
+              <Note
+                text={t.notes.xp}
+                at="top: 80px; left: 62%"
+                rotate={-4}
+                arrow={{ from: 0.12, to: [-100, 30] }}
+              />
+            )}
+            <p class="xp__desc">{role.description}</p>
+            {role.highlights && role.highlights.length > 0 && (
+              <ol class="xp__highlights">
+                {role.highlights.map((h, j) => (
+                  <li>
+                    <span class="mono muted">{String(j + 1).padStart(2, '0')}</span>
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<script>
+  import '../scripts/experience';
+</script>
+
+<style>
+  /* Mismo marco que el resto de secciones. */
+  .xp {
+    padding: 120px var(--gutter) 96px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+  }
+
+  .xp__layout {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: var(--gutter);
+    align-items: start;
+  }
+
+  /* --- Riel fijo -------------------------------------------------------- */
+  .xp__rail {
+    position: sticky;
+    top: 96px;
+    display: grid;
+    gap: 32px;
+  }
+
+  /* Inicio y guion en una línea, final en otra: el ancho de cada parte puede
+     cambiar ("Actualidad" → "2021") sin mover nada más. */
+  .xp__years {
+    margin: 0;
+    font-size: clamp(40px, 4.4vw, 72px);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .xp__years-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.12em;
+  }
+
+  .xp__years-end {
+    display: block;
+  }
+
+  .xp__dash {
+    color: var(--accent);
+  }
+
+
+
+  .xp__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 10px 0 0;
+  }
+
+  /* Regla vertical: arriba hoy, abajo el primer año. */
+  .xp__ruler {
+    position: relative;
+    height: min(46vh, 420px);
+    margin-left: 56px;
+    border-left: 1px solid var(--rule);
+  }
+
+  .xp__ticks {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .xp__tick {
+    position: absolute;
+    left: 0;
+    top: var(--at);
+    width: 6px;
+    height: 1px;
+    background: var(--rule);
+    transition: background-color 0.6s var(--ease-out);
+  }
+
+  .xp__tick--label {
+    width: 12px;
+    background: var(--muted);
+  }
+
+  /* Años del puesto activo: se encienden con un fundido. */
+  .xp__tick.is-in {
+    background: var(--ink);
+  }
+
+  .xp__tick span {
+    position: absolute;
+    right: calc(100% + 18px);
+    top: -0.75em;
+    font-size: 11px;
+    color: var(--muted);
+    transition: color 0.6s var(--ease-out);
+  }
+
+  .xp__tick.is-in span {
+    color: var(--ink);
+  }
+
+  .xp__segment {
+    position: absolute;
+    left: -3px;
+    top: var(--from);
+    height: calc(var(--to) - var(--from));
+    width: 5px;
+    padding: 0;
+    border: 0;
+    background: var(--ink);
+    opacity: 0.22;
+    cursor: pointer;
+    transition: opacity 0.3s var(--ease-out);
+  }
+
+  .xp__segment:hover {
+    opacity: 0.5;
+  }
+
+  /* Ocupa toda la regla y se coloca con transform (sin recalcular el layout):
+     baja hasta el inicio del puesto y se estira a su duración. */
+  .xp__glider {
+    position: absolute;
+    top: 0;
+    left: -5px;
+    width: 9px;
+    height: 100%;
+    background: var(--accent);
+    pointer-events: none;
+    transform-origin: 0 0;
+    transform: translateY(calc(var(--from) * 100%)) scaleY(var(--len));
+    transition: transform 0.9s var(--ease-out);
+  }
+
+  /* --- Puestos ---------------------------------------------------------- */
+  .xp__list {
+    grid-column: 2 / span 2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule);
+  }
+
+  .xp__item {
+    position: relative;
+    padding: 40px 0 48px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--muted);
+    transition: color 0.7s var(--ease-out);
+  }
+
+  .xp__item.is-active {
+    color: var(--ink);
+  }
+
+  .xp__item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    margin: 0 0 18px;
+  }
+
+  .xp__current {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 8px;
+    background: var(--chip);
+    color: var(--ink);
+  }
+
+  .xp__live {
+    width: 7px;
+    height: 7px;
+    background: var(--live);
+  }
+
+  .xp__title {
+    margin: 0;
+    max-width: 18ch;
+    font-size: clamp(30px, 3.6vw, 56px);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+  }
+
+  .xp__desc {
+    margin: 20px 0 0;
+    max-width: 60ch;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .xp__highlights {
+    display: grid;
+    gap: 10px;
+    margin: 28px 0 0;
+    padding: 18px 0 0;
+    list-style: none;
+    border-top: 1px dashed var(--rule);
+    max-width: 72ch;
+  }
+
+  .xp__highlights li {
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 8px;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .xp__highlights .mono {
+    padding-top: 0.2em;
+  }
+
+  /* --- Tablet y móvil: el riel pasa a ser una barra fija arriba ----------- */
+  @media (max-width: 900px) {
+    .xp {
+      padding: 80px var(--gutter) 64px;
+    }
+
+    .xp__layout {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    .xp__rail {
+      top: 0;
+      z-index: 3;
+      gap: 10px;
+      padding: 12px 0 14px;
+      background: var(--paper);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .xp__years {
+      display: flex;
+      align-items: baseline;
+      font-size: 28px;
+    }
+
+    .xp__years-end {
+      display: inline;
+    }
+
+    .xp__meta {
+      margin-top: 4px;
+    }
+
+    /* Regla horizontal: izquierda el primer año, derecha hoy. */
+    .xp__ruler {
+      height: 10px;
+      margin: 0;
+      border-left: 0;
+      border-top: 1px solid var(--rule);
+      transform: scaleX(-1);
+    }
+
+    .xp__tick {
+      top: 0;
+      left: var(--at);
+      width: 1px;
+      height: 5px;
+    }
+
+    .xp__tick--label {
+      height: 8px;
+      width: 1px;
+    }
+
+    .xp__tick span {
+      display: none;
+    }
+
+    .xp__segment {
+      top: -3px;
+      left: var(--from);
+      width: calc(var(--to) - var(--from));
+      height: 5px;
+    }
+
+    .xp__glider {
+      top: -4px;
+      left: 0;
+      width: 100%;
+      height: 7px;
+      transform: translateX(calc(var(--from) * 100%)) scaleX(var(--len));
+    }
+
+    .xp__list {
+      grid-column: 1;
+      border-top: 0;
+    }
+
+    .xp__item {
+      padding: 28px 0 32px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xp__item,
+    .xp__segment,
+    .xp__glider,
+    .xp__tick,
+    .xp__tick span {
+      transition: none;
+    }
+  }
+</style>
