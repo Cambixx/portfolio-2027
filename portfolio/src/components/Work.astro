@@ -1,0 +1,455 @@
+---
+// Trabajos seleccionados: una hélice de tarjetas de cristal en 3D alrededor de
+// una columna de partículas (scripts/work). La lista de proyectos está en el DOM para SEO,
+// teclado y lectores de pantalla, y es lo que se ve sin WebGL o con movimiento
+// reducido.
+import SectionHead from './SectionHead.astro';
+import type { Content, Locale } from '../i18n';
+import { extra } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  content: Content;
+}
+
+const { locale, content } = Astro.props;
+const { projects } = content;
+const t = extra[locale];
+const items: any[] = projects.items;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section id="projects" class="work" data-work data-visit={t.visit} style={`--n: ${items.length}`}>
+  <div class="work__head">
+    <SectionHead num="01" data={projects} />
+  </div>
+
+  <div class="work__track" data-work-track>
+    <div class="work__stage" data-work-stage>
+      <canvas class="work__canvas" data-work-canvas aria-hidden="true"></canvas>
+
+      <ol class="work__list">
+        {
+          items.map((item, i) => (
+            <li
+              data-work-item
+              data-title={item.title}
+              data-meta={`${item.category} · ${item.year}`}
+              data-category={item.categoryKey}
+              data-tech={item.tech.join(' · ')}
+            >
+              <a class="work__card" href={item.url} target="_blank" rel="noopener">
+                <span class="mono work__card-meta">
+                  {pad(i + 1)} — {item.category} · {item.year}
+                </span>
+                <span class="work__card-title">{item.title}</span>
+                <span class="work__card-visit mono">
+                  {t.visit} <span aria-hidden="true">↗</span>
+                </span>
+                <span class="visually-hidden">{item.description}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="work__hud">
+        <p class="work__label mono" aria-hidden="true"><span class="cell"></span>01 — {projects.title.join(' ')}</p>
+
+        <div class="work__pager mono">
+          <button type="button" data-work-prev aria-label={t.work.prev}>‹</button>
+          <span><span data-work-index>01</span> / {pad(items.length)}</span>
+          <button type="button" data-work-next aria-label={t.work.next}>›</button>
+        </div>
+
+        <div class="work__filters mono" role="group" aria-label={t.work.ask}>
+          <p aria-hidden="true">{t.work.ask}</p>
+          <button type="button" data-work-filter="" aria-pressed="true">
+            <span aria-hidden="true">→</span> {projects.filterAllLabel}
+          </button>
+          {
+            projects.categories.map((category: { key: string; label: string }) => (
+              <button type="button" data-work-filter={category.key} aria-pressed="false">
+                <span aria-hidden="true">→</span> {category.label}
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="work__current" data-work-current>
+          <p class="work__name" data-work-name>{items[0].title}</p>
+          <p class="work__tech mono" data-work-tech>{items[0].tech.join(' · ')}</p>
+          <a class="work__visit mono" data-work-visit href={items[0].url} target="_blank" rel="noopener">
+            {t.visit}<span class="visually-hidden">: <span data-work-visit-name>{items[0].title}</span></span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // La escena se carga cuando el hero ya está en marcha, sin competir con el
+  // preloader ni con la intro.
+  const section = document.querySelector<HTMLElement>('[data-work]');
+  const canvas = section?.querySelector<HTMLElement>('[data-work-canvas]');
+
+  const load = () =>
+    import('../scripts/work/work')
+      .then((work) => work.init())
+      .catch((error) => {
+        console.error('[work]', error);
+        section?.classList.add('work--plain');
+      });
+
+  const start = () => {
+    // Sin 3D (movimiento reducido) el canvas no se muestra: nada que cargar.
+    if (!canvas || getComputedStyle(canvas).display === 'none') return;
+    if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1500 });
+    else setTimeout(load, 200);
+  };
+
+  if (document.documentElement.classList.contains('is-loading')) window.addEventListener('hero:ready', start, { once: true });
+  else start();
+</script>
+
+<style>
+  .work {
+    position: relative;
+  }
+
+  .work__head {
+    padding: 120px var(--gutter) 0;
+  }
+
+  .work__head :global(.section-head) {
+    margin-bottom: 56px;
+  }
+
+  .work__canvas,
+  .work__hud {
+    display: none;
+  }
+
+  /* --- Lista: lo que se ve sin 3D ------------------------------------- */
+  .work__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+    gap: var(--gutter);
+    margin: 0;
+    padding: 0 var(--gutter) 120px;
+    list-style: none;
+  }
+
+  .work__card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    height: 100%;
+    aspect-ratio: 16 / 10;
+    padding: 24px;
+    border: 1px solid var(--rule);
+    border-radius: 18px;
+    text-align: center;
+    background: linear-gradient(140deg, rgb(255 255 255 / 0.85), rgb(159 196 198 / 0.22));
+    box-shadow: inset 0 0 0 6px rgb(255 255 255 / 0.5);
+    transition:
+      transform 0.4s var(--ease-out),
+      border-color 0.3s;
+  }
+
+  .work__card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+  }
+
+  .work__card-meta {
+    color: var(--accent);
+  }
+
+  .work__card-title {
+    font-family: var(--font-mono);
+    font-size: clamp(24px, 2.4vw, 36px);
+    font-weight: 500;
+    line-height: 1.05;
+    text-transform: uppercase;
+  }
+
+  /* --- 3D -------------------------------------------------------------- */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    /* El título que se ve es el que llega por el túnel del hero. El escenario se
+       fija 80svh antes de que el túnel acabe (100 + 80): en ese tramo entran la
+       columna y las tarjetas sin que el hero se mueva. */
+    .work:not(.work--plain) {
+      margin-top: -180vh;
+      margin-top: -180svh;
+      /* Un enlace a la sección lleva a la entrada ya completa. */
+      scroll-margin-top: -80vh;
+      scroll-margin-top: -80svh;
+    }
+
+    .work:not(.work--plain) .work__head {
+      position: absolute;
+      top: 80svh;
+      right: 0;
+      left: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .work:not(.work--plain) .work__track {
+      height: calc(180svh + (var(--n) - 1) * 45svh);
+    }
+
+    .work:not(.work--plain) .work__stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100svh;
+      overflow: hidden;
+    }
+
+    .work:not(.work--plain) .work__canvas {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Al salir, las partículas viajan por encima de la sección siguiente. */
+    .work:not(.work--plain) .work__stage:global(.is-leaving) {
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .work:not(.work--plain) .work__stage:global(.is-leaving) .work__canvas {
+      position: fixed;
+      height: 100vh;
+      height: 100svh;
+    }
+
+    .work:not(.work--plain) .work__list {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: block;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .work:not(.work--plain) .work__hud {
+      display: block;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.45s var(--ease-out);
+    }
+
+    .work:not(.work--plain) .work__stage:global(.is-in) .work__hud {
+      opacity: 1;
+    }
+
+    .work:not(.work--plain) .work__stage:not(:global(.is-in)) .work__hud * {
+      pointer-events: none;
+    }
+  }
+
+  /* --- Controles sobre la escena --------------------------------------- */
+  /* Papel en las esquinas, para que los textos se lean sobre las tarjetas. */
+  .work__hud::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(34% 44% at 0% 100%, rgb(241 240 236 / 0.92), rgb(241 240 236 / 0)),
+      radial-gradient(34% 36% at 100% 100%, rgb(241 240 236 / 0.92), rgb(241 240 236 / 0));
+  }
+
+  .work__hud > * {
+    position: absolute;
+    margin: 0;
+    pointer-events: auto;
+  }
+
+  .work__hud button {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+  }
+
+  .work__label {
+    top: 28px;
+    left: var(--gutter);
+  }
+
+  .work__pager {
+    top: 16px;
+    right: var(--gutter);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: rgb(241 240 236 / 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .work__hud .work__pager button {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 18px;
+    transition:
+      background-color 0.25s,
+      opacity 0.25s;
+  }
+
+  .work__hud .work__pager button:hover {
+    background: var(--chip-hover);
+  }
+
+  .work__hud .work__pager button[aria-disabled='true'] {
+    opacity: 0.35;
+  }
+
+  .work__filters {
+    bottom: 24px;
+    left: var(--gutter);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .work__filters p {
+    margin: 0 0 8px;
+  }
+
+  .work__hud .work__filters button {
+    min-height: 28px;
+    padding: 0;
+    color: var(--muted);
+    transition:
+      color 0.25s,
+      transform 0.35s var(--ease-out);
+  }
+
+  .work__hud .work__filters button:hover {
+    color: var(--ink);
+  }
+
+  .work__hud .work__filters button[aria-pressed='true'] {
+    color: var(--accent);
+    transform: translateX(6px);
+  }
+
+  .work__current {
+    right: var(--gutter);
+    bottom: 24px;
+    max-width: min(340px, 30vw);
+    text-align: right;
+  }
+
+  .work__name {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.15;
+    text-transform: uppercase;
+  }
+
+  .work__tech {
+    margin: 8px 0 14px;
+    color: var(--muted);
+  }
+
+  .work__visit {
+    display: inline-flex;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--paper);
+    transition: background-color 0.25s;
+  }
+
+  .work__visit:hover {
+    background: var(--accent);
+  }
+
+  @media (max-width: 900px) {
+    .work__head {
+      padding-top: 80px;
+    }
+
+    .work__list {
+      padding-bottom: 80px;
+    }
+
+    .work__hud::before {
+      background: linear-gradient(to top, rgb(241 240 236 / 0.95) 14%, rgb(241 240 236 / 0) 30%);
+    }
+
+    .work__filters {
+      top: 60px;
+      right: 0;
+      bottom: auto;
+      left: 0;
+      flex-direction: row;
+      gap: 8px;
+      padding: 4px var(--gutter);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .work__filters p {
+      display: none;
+    }
+
+    .work__hud .work__filters button {
+      flex: none;
+      min-height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      background: rgb(241 240 236 / 0.82);
+    }
+
+    .work__hud .work__filters button[aria-pressed='true'] {
+      border-color: var(--accent);
+      transform: none;
+    }
+
+    .work__current {
+      right: var(--gutter);
+      bottom: 76px;
+      left: var(--gutter);
+      max-width: none;
+      text-align: center;
+    }
+
+    .work__pager {
+      top: auto;
+      right: auto;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+  }
+</style>

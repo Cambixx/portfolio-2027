@@ -167,6 +167,13 @@ const active = roles[0];
     align-items: start;
   }
 
+  /* El riel aparece cuando se posan en él las partículas de la galería
+     (scripts/work, que pone la clase y --landed). */
+  .xp.xp--linked .xp__now,
+  .xp.xp--linked .xp__ruler {
+    opacity: var(--landed, 1);
+  }
+
   /* --- Riel fijo -------------------------------------------------------- */
   .xp__rail {
     position: sticky;

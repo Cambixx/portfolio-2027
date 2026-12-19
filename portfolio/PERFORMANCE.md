@@ -12,7 +12,7 @@ cuando el resultado no se ve: pausar, saltar, cachear, adaptar calidad).
 | CSS (gzip) | ≤ 35 KB |
 | Imágenes de proyectos (cada una) | ≤ 120 KB, WebP/AVIF |
 | Lighthouse escritorio: rendimiento | ≥ 85 (WebGL pesado) |
-| FPS por fase (hero, intro, túnel, galería) | ≥ 60 en escritorio; sin caídas al hacer scroll |
+| FPS por fase (hero, intro, túnel, proyectos) | ≥ 60 en escritorio; sin caídas al hacer scroll |
 | Paso del fluido en Rust (etiqueta del hero) | ≤ 2 ms |
 | Bake del SDF (una vez, durante el preloader) | ≤ 120 ms |
 
@@ -21,9 +21,9 @@ cuando el resultado no se ve: pausar, saltar, cachear, adaptar calidad).
 1. **Tamaños**: `npm run build` y
    `for f in dist/_astro/*.{js,css}; do echo "$(gzip -9 -c $f | wc -c) $f"; done | sort -rn`.
 2. **Fases**: `npm run preview` y abrir `/?perf`. El overlay muestra FPS del hilo
-   principal y del worker del hero, ms del fluido, redibujados/s de la galería, FPS
+   principal y del worker del hero, ms del fluido, redibujados/s de los proyectos, FPS
    de la intro y tareas largas. Recorrer preloader → intro → hero → entrada en la
-   caja → túnel → llegada del título → galería quieta y con scroll.
+   caja → túnel → llegada del título → proyectos quietos y con scroll.
 3. **Lighthouse** (escritorio y móvil) y consola sin errores ni avisos.
 
 ## Medición (2026-12-17, Chrome, Apple M4 Pro, 1440×900 @2x)
@@ -104,3 +104,6 @@ Agentic Browsing) en escritorio y móvil, ES y EN. Mantenerlo en cada feature.
 | 2026-12-18 | Cursor con la fuerza de igloo (fluido ×2,4 la velocidad del cursor, atracción invertida donde es fuerte, todas las partículas responden) y nueva figura de salsa (Rio.Jah, desde el segundo 4) | 120 FPS (hero a 60) con el cursor sin parar, 0 tareas largas, fluido ≤ 1,03 ms, sim 0,8–1,5 ms de GPU, JS inicial 296,8 KB (+0,1), salsa 344 KB gzip (antes 319, diferida); móvil a 60 FPS sin desbordamiento; Lighthouse 100×4 móvil |
 | 2026-12-18 | Primer despliegue en Netlify: CSP comprobada en un borrador; quitado `interest-cohort` de Permissions-Policy (daba error de consola) | Consola sin errores, Lighthouse 100×4 escritorio y móvil en la web publicada |
 | 2026-12-18 | Final de la intro: la web entra al pasar el último arco (antes ~2 s de pantalla lisa) y la intro sigue dibujando durante el fundido | Intro 6,5 → 4,4 s; 120 FPS durante el fundido (peor fotograma 9 ms), 0 tareas largas, escritorio y vista móvil |
+| 2026-12-19 | Trabajos Seleccionados en 3D (hélice de tarjetas de cristal en dos pasadas y columna de 26 000 partículas, monocromo sobre el papel) en lugar de la galería; la salida con encogida se descartó | 120 FPS en túnel, llegada y recorrido (peor fotograma 17 ms), 0 tareas largas tras dibujar el primer fotograma por adelantado (sin eso: una de 67 ms al llegar); GPU a 2160×1222: 2,0 ms de mediana (p95 3,3), 30 redibujados/s en reposo y 0 fuera de vista; JS inicial 293,8 KB (-3,0), escena 8,9 KB en diferido, CSS 8,4 KB; táctil, sin WebGL y movimiento reducido comprobados; Lighthouse 100×4 escritorio y móvil |
+| 2026-12-19 | Entrada de Trabajos Seleccionados en tres tiempos (título, columna, tarjetas) dentro del tramo final del túnel, sin alargar el recorrido; la escena no se dibuja mientras solo se ve el título | 120 FPS en todo el recorrido con la rueda (peor fotograma 10,4 ms), 0 tareas largas; JS inicial 293,8 KB, escena 9,5 KB en diferido, CSS 8,4 KB; táctil emulado, teclado, sin WebGL y movimiento reducido comprobados; Lighthouse 100×4 escritorio y móvil |
+| 2026-12-19 | Salida de Trabajos Seleccionados: la columna de partículas se convierte en la regla de años de Experiencia, sin alargar el scroll; sin tarjetas a la vista se omite la pasada del cristal | 120 FPS al entrar y salir con la rueda (peor fotograma 9,4 ms), 0 tareas largas; 0 dibujos por segundo en reposo pasada la transición; JS inicial 293,8 KB, escena 10,6 KB en diferido, CSS 8,5 KB; táctil emulado, recarga a mitad de página y movimiento reducido comprobados |

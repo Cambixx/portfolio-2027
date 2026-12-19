@@ -1,6 +1,6 @@
 ---
 // Secciones bajo el hero, en versión de índice tipográfico.
-import Gallery from './Gallery.astro';
+import Work from './Work.astro';
 import Experience from './Experience.astro';
 import Education from './Education.astro';
 import Stack from './Stack.astro';
@@ -16,7 +16,7 @@ const { locale, content } = Astro.props;
 ---
 
 <div class="sections">
-  <Gallery locale={locale} content={content} />
+  <Work locale={locale} content={content} />
 
   <Experience locale={locale} content={content} />
 
@@ -28,8 +28,8 @@ const { locale, content } = Astro.props;
 </div>
 
 <style>
-  /* Sin fondo en el contenedor: la galería se solapa con el hero fijado y
-     deja ver su papel; cada sección lleva el suyo. */
+  /* Sin fondo en el contenedor: los proyectos se solapan con el hero fijado y
+     dejan ver su papel; cada sección lleva el suyo. */
   .sections {
     position: relative;
   }

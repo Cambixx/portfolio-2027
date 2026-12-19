@@ -60,6 +60,7 @@ export const extra = {
       particles: 'Partículas',
     },
     visit: 'Ver web',
+    work: { ask: '¿QUÉ BUSCAS?', prev: 'Proyecto anterior', next: 'Proyecto siguiente' },
   },
   en: {
     title: 'Carlos Rábago — Frontend Developer',
@@ -97,5 +98,6 @@ export const extra = {
       particles: 'Particles',
     },
     visit: 'Visit site',
+    work: { ask: 'WHAT ARE YOU AFTER?', prev: 'Previous project', next: 'Next project' },
   },
 } satisfies Record<Locale, Record<string, string>>;

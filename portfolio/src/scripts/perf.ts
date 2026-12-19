@@ -5,7 +5,7 @@ export const perfEnabled = new URLSearchParams(location.search).has('perf');
 
 export const perf = {
   hero: { fps: 0, fluidMs: 0, bakeMs: 0, particles: 0, figures: 0, gpu: undefined as undefined | { sim: number; scene: number } },
-  galleryRenders: 0,
+  workRenders: 0,
   introFrames: 0,
 };
 
@@ -35,13 +35,13 @@ if (perfEnabled) {
         heroFps: Math.round(perf.hero.fps),
         fluidMs: +perf.hero.fluidMs.toFixed(2),
         bakeMs: +perf.hero.bakeMs.toFixed(1),
-        galleryRendersPerS: Math.round((perf.galleryRenders - gallery) / s),
+        workRendersPerS: Math.round((perf.workRenders - gallery) / s),
         introFps: Math.round((perf.introFrames - intro) / s),
         longTasks,
         figures: perf.hero.figures,
         ...(perf.hero.gpu ? { gpuSimMs: +perf.hero.gpu.sim.toFixed(2), gpuSceneMs: +perf.hero.gpu.scene.toFixed(2) } : {}),
       };
-      gallery = perf.galleryRenders;
+      gallery = perf.workRenders;
       intro = perf.introFrames;
       (window as unknown as { __perf: typeof report }).__perf = report;
       box.textContent = Object.entries(report).map(([k, v]) => `${k.padEnd(18)} ${v}`).join('\n');

@@ -28,7 +28,7 @@ Una web estática y rápida, con 150.000 partículas en la GPU y un fluido escri
 | **Fluido en Rust** | Simulación *stable fluids* (Jos Stam) compilada a WebAssembly: el cursor abre, arrastra y remueve las partículas. |
 | **Fuera del hilo principal** | La escena 3D vive en un Web Worker con `OffscreenCanvas`; el scroll y la interfaz no esperan por ella. |
 | **Figuras horneadas** | Los modelos se procesan antes de publicar y se animan con *skinning* en GPU. Un modelo de 70 MB queda en 361 KB. |
-| **Transiciones** | Intro por arcos, entrada en la caja a través de un túnel tipográfico y galería con ondulación al hacer scroll. |
+| **Transiciones** | Intro por arcos, entrada en la caja a través de un túnel tipográfico y proyectos en una hélice 3D de tarjetas de cristal. |
 | **Detalle** | Notas escritas a mano trazo a trazo, generadas como SVG al compilar. Versión en español y en inglés. |
 
 ## Capturas
@@ -59,7 +59,7 @@ sobre un Apple M4 Pro; el histórico completo está en
 | Lighthouse: accesibilidad, buenas prácticas y SEO | **100** en escritorio y móvil | 100 |
 | Fotogramas por segundo | **120** en la página, **60** en la escena 3D (limitada a propósito) | ≥ 60 |
 | Paso del fluido en Rust | **≤ 1,03 ms** | ≤ 2 ms |
-| JavaScript inicial (gzip) | **297 KB** | ≤ 300 KB |
+| JavaScript inicial (gzip) | **294 KB** (+11 KB en diferido) | ≤ 300 KB |
 | CSS (gzip) | **8 KB** | ≤ 35 KB |
 
 - **Accesibilidad:** contraste AA, enlace para saltar al contenido y respeto a `prefers-reduced-motion`.
@@ -92,7 +92,7 @@ El WebAssembly compilado está en el repositorio, así que Rust solo hace falta 
 .
 ├── portfolio/            La web (Astro)
 │   ├── src/components/   Secciones
-│   ├── src/scripts/      Escena 3D, intro, galería y transiciones
+│   ├── src/scripts/      Escena 3D, intro, proyectos y transiciones
 │   ├── src/data/         Contenido en español e inglés
 │   └── rust/fluid/       Fluido y SDF en Rust
 ├── asset-pipeline/       Convierte el logo y los modelos en datos para la web

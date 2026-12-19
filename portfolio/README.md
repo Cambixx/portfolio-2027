@@ -42,10 +42,10 @@ El hero está fijado dentro de un bloque de 440vh (`[data-hero-pin]`). El avance
 scroll se envía a la escena: la cámara entra en la caja, el logo se deshace en
 polvo y se recorre un túnel de marcos con palabras en techo, suelo y paredes
 (`src/scripts/stage/tunnel.ts`; idea estudiada en santalarch.com). Al fondo del
-túnel aparece la cabecera de "Trabajos Seleccionados" (`GalleryHead.astro`, copia
-decorativa dentro del hero) y crece hasta su sitio. La galería se solapa con la
-última pantalla del bloque fijado (`margin-top: -100vh`), así que su cabecera real
-coincide al píxel con la que llega y los proyectos suben por debajo. Tramos en
+túnel aparece la cabecera de "Trabajos Seleccionados" (`SectionHead.astro`, copia
+decorativa dentro del hero) y crece hasta su sitio. Los proyectos se solapan con
+la última pantalla del bloque fijado (`margin-top: -100vh`), así que su cabecera
+real coincide al píxel con la que llega y el escenario 3D sube por debajo. Tramos en
 `stage.ts` (cámara) y `hero.ts` (`ARRIVE_START`/`ARRIVE_END`). Las palabras están
 en `src/i18n.ts` (`tunnelFloor`, `tunnelSide`).
 
@@ -134,13 +134,48 @@ La web empieza a fundirse cuando el último arco está pasando (`EXIT_Z`, en
 `intro.ts`) y la intro sigue dibujando durante el fundido: subir `EXIT_Z` hace
 que la web entre antes, bajarlo que entre después.
 
-## Galería de proyectos
+## Trabajos seleccionados
 
-`src/components/Gallery.astro` + `src/scripts/gallery/` — cada imagen del DOM
-se redibuja en un canvas WebGL fijo y se deforma con la velocidad del scroll de
-Lenis (estiramiento elástico, campana al entrar por abajo y ondas; idea
-estudiada en orchestrated.nl). Los proyectos sin captura propia usan una
-portada tipográfica.
+`src/components/Work.astro` + `src/scripts/work/` — los proyectos son tarjetas de
+cristal en hélice alrededor de una columna de partículas (idea estudiada en
+activetheory.net/work), en un escenario fijo mientras se recorren. Va en
+monocromo sobre el papel claro de la web: tinta, grises y petróleo.
+
+- La entrada va en tres tiempos, ligada al scroll, en los últimos 80svh del
+  túnel: con el título quieto se forma la columna (las partículas suben en
+  remolino), después las tarjetas llegan de una en una mientras el título se
+  aparta, y al final aparecen los controles. Al soltar a medias se completa o se
+  deshace, hacia donde iba el gesto. El enlace del menú lleva a la entrada ya
+  completa.
+- La salida convierte la columna en la regla de años de Experiencia, durante la
+  pantalla de scroll que ya separaba las dos secciones: las tarjetas se van hacia
+  arriba, las partículas forman un hilo (las de abajo primero) y el hilo se posa
+  en la regla, que aparece al recibirlo (`--landed`). Mientras tanto el lienzo
+  queda fijo sobre la página y no recibe el ratón. En móvil el hilo se tumba,
+  como la regla. Se deshace al subir.
+- El scroll hace girar la hélice (45svh por proyecto) y al soltarlo se acomoda en
+  el siguiente, hacia donde iba el gesto. La hélice da la vuelta: siempre hay
+  tarjetas a los dos lados.
+- Cada tarjeta es una losa con bisel y sombra, con el título grande. Sin
+  capturas. Al girar, el título sufre una interferencia.
+- El cristal va en dos pasadas: primero se pinta a media resolución, con
+  mipmaps, lo que queda detrás (la cuadrícula del papel, la columna y las
+  tarjetas lejanas); cada tarjeta lo muestrea con refracción, relieve de vidrio
+  martillado, borde de lente, algo de desenfoque y una separación de color
+  mínima. No hay imágenes de entorno ni texturas descargadas.
+- La columna son tres hebras trenzadas de las mismas esferas que el hero, con
+  polvo suelto alrededor (26 000; 12 000 en móvil).
+- El cursor inclina la cámara, aparta las partículas y hace una onda en la
+  tarjeta, donde aparece "Ver web". Clic en la de delante abre la web; en otra,
+  la trae delante.
+- Controles: anterior/siguiente (y flechas del teclado), filtro por categoría y
+  nombre, tecnologías y enlace del proyecto de delante.
+- La lista de proyectos está en el DOM: es lo que leen buscadores y lectores de
+  pantalla, el tabulador trae cada tarjeta delante, y es lo que se ve como
+  rejilla sin WebGL o con movimiento reducido (no se descarga la escena).
+- `work.ts` se importa cuando el hero ya está listo y dibuja un primer fotograma
+  fuera de pantalla, para que la GPU no dé un tirón al llegar. 60 FPS como máximo
+  (30 en reposo) y densidad tope 1,5; después, fuera de pantalla no dibuja.
 
 ## Rust / WASM
 
