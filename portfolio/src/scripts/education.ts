@@ -1,6 +1,7 @@
-// Formación: la primera vez que la sección entra en pantalla se dibuja la cota
-// y, a la vez, su medida cuenta de 00 hasta los años entre titulaciones; el
-// resto de la coreografía (años, textos, escala de idiomas) va en el CSS.
+// Formación: la cota llega de la carretera (scripts/road) y, al formarse, su
+// medida cuenta de 00 hasta los años entre titulaciones; el resto de la
+// coreografía (años, textos, escala de idiomas) va en el CSS. Sin carretera,
+// todo arranca la primera vez que el plano entra en pantalla.
 const section = document.querySelector<HTMLElement>('[data-edu]');
 const label = section?.querySelector<HTMLElement>('[data-edu-gap]');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -31,14 +32,23 @@ function count() {
   requestAnimationFrame(tick);
 }
 
+let revealed = false;
+function reveal() {
+  if (revealed) return;
+  revealed = true;
+  section?.classList.add('is-in');
+  count();
+}
+
 if (section) {
   // Mientras no se ve, la medida está a cero (oculta por el CSS).
   if (!reducedMotion) setCount(0);
+  section.addEventListener('edu:reveal', reveal);
   const observer = new IntersectionObserver(
     ([entry]) => {
-      if (!entry.isIntersecting) return;
-      section.classList.add('is-in');
-      count();
+      // Con la carretera (edu--linked) es ella la que avisa.
+      if (!entry.isIntersecting || section.classList.contains('edu--linked')) return;
+      reveal();
       observer.disconnect();
     },
     { rootMargin: '0px 0px -25% 0px' },

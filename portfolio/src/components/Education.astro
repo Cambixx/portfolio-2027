@@ -1,8 +1,8 @@
 ---
 // Formación como un plano técnico: las titulaciones en orden cronológico,
 // unidas por una cota (línea de medida) con los años que las separan, y los
-// idiomas como una escala de niveles (A1–C2). La cota se dibuja al entrar en
-// pantalla (scripts/education.ts).
+// idiomas como una escala de niveles (A1–C2). La cota la forman las partículas
+// de la carretera que llega desde Experiencia (scripts/road).
 import SectionHead from './SectionHead.astro';
 import Note from './Note.astro';
 import type { Content, Locale } from '../i18n';
@@ -420,6 +420,30 @@ const languages = (education.languages.items as string[]).map((entry) => {
     .edu__year {
       margin-bottom: 18px;
     }
+  }
+
+  /* Con la carretera la cota no se dibuja sola: la forman las partículas y
+     aparece entera cuando llegan. La nota espera a ese momento para escribirse. */
+  :global(html.js) .edu.edu--linked .edu__cota-line,
+  :global(html.js) .edu.edu--linked .edu__cota-end {
+    transform: none;
+    transition: none;
+  }
+
+  .edu.edu--linked:not(.is-docked) .edu__cota-line,
+  .edu.edu--linked:not(.is-docked) .edu__cota-end,
+  .edu.edu--linked:not(.is-docked) .edu__cota-label {
+    opacity: 0;
+  }
+
+  /* La cabecera la trae la carretera; la real toma el relevo al llegar. */
+  .edu.edu--linked:not(.is-arrived) :global(.section-head) {
+    opacity: 0;
+  }
+
+  .edu.edu--linked:not(.is-in) :global(.note__svg path) {
+    stroke-dashoffset: 1;
+    opacity: 0;
   }
 
   @media (prefers-reduced-motion: reduce) {

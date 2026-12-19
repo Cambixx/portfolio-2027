@@ -134,6 +134,24 @@ La web empieza a fundirse cuando el último arco está pasando (`EXIT_Z`, en
 `intro.ts`) y la intro sigue dibujando durante el fundido: subir `EXIT_Z` hace
 que la web entre antes, bajarlo que entre después.
 
+## De Experiencia a Formación
+
+`src/components/Road.astro` + `src/scripts/road/` — un viaje ligado al scroll,
+en 220svh sin contenido entre las dos secciones. La regla de años se deshace en
+partículas (se desenrolla de arriba abajo), la página se funde a papel y las
+partículas forman una carretera en perspectiva: línea discontinua, bordes, hitos,
+grano del asfalto y polvo. La cámara baja hasta la calzada, se inclina en dos
+curvas y despega. La meta es el título «Formación y Trayectoria»: nace en el
+horizonte y crece hasta quedar de cabecera (es una copia decorativa; la real toma
+el relevo al llegar), mientras las partículas trazan la cota, que arranca el
+contador, los años y la nota.
+
+El cursor remueve las partículas con el mismo fluido (Rust/WASM) y las mismas
+fuerzas que las figuras de la portada: cada una guarda su desvío y su velocidad
+en la GPU (*transform feedback*). WebGL2 sin librería, 32 000 puntos (16 000 en
+móvil), cargado en diferido. Sin JS, sin WebGL o con movimiento reducido el tramo
+no existe, y el título y la cota se ven como siempre.
+
 ## Trabajos seleccionados
 
 `src/components/Work.astro` + `src/scripts/work/` — los proyectos son tarjetas de

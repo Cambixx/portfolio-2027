@@ -174,6 +174,11 @@ const active = roles[0];
     opacity: var(--landed, 1);
   }
 
+  /* La regla se ha deshecho en partículas camino de Formación (scripts/road). */
+  .xp.is-flown .xp__ruler {
+    visibility: hidden;
+  }
+
   /* --- Riel fijo -------------------------------------------------------- */
   .xp__rail {
     position: sticky;

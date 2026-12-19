@@ -2,6 +2,7 @@
 // Secciones bajo el hero, en versión de índice tipográfico.
 import Work from './Work.astro';
 import Experience from './Experience.astro';
+import Road from './Road.astro';
 import Education from './Education.astro';
 import Stack from './Stack.astro';
 import Contact from './Contact.astro';
@@ -19,6 +20,8 @@ const { locale, content } = Astro.props;
   <Work locale={locale} content={content} />
 
   <Experience locale={locale} content={content} />
+
+  <Road content={content} />
 
   <Education locale={locale} content={content} />
 

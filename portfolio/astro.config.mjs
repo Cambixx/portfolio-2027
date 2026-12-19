@@ -11,8 +11,9 @@ export default defineConfig({
     routing: { prefixDefaultLocale: false },
   },
   vite: {
-    // El worker del hero importa el módulo WASM con import.meta.url.
-    worker: { format: 'es' },
+    // El worker del hero importa el módulo WASM con import.meta.url. La carretera
+    // lo usa desde la página: con el mismo patrón de nombre se descarga una vez.
+    worker: { format: 'es', rollupOptions: { output: { assetFileNames: '_astro/[name].[hash][extname]' } } },
     build: {
       // Rendimiento: las fuentes nunca se incrustan en base64 dentro del CSS
       // (bloquearía el render); se descargan solo las que use la página.
